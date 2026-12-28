@@ -1,7 +1,7 @@
 var _a, _b;
-import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, REPOS, JOURS } from "./donnees.js?v=0.9.28";
-import { MEDIAS, PROVISOIRES } from "./medias.js?v=0.9.28";
-const VERSION = "0.9.28";
+import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, REPOS, JOURS } from "./donnees.js?v=1.0.0";
+import { MEDIAS, PROVISOIRES } from "./medias.js?v=1.0.0";
+const VERSION = "1.0.0";
 const VITE = location.hostname === "localhost" ? +(new URLSearchParams(location.search).get("vite") || 1) : 1;
 const $ = (s, r = document) => r.querySelector(s);
 const TOUT = { ...EXERCICES, r1: { nom: "Respiration" } };
@@ -428,6 +428,8 @@ function va(nv, { pousse = true, source: source2 } = {}) {
   const t = document.startViewTransition(() => {
     if (source2) source2.style.viewTransitionName = "";
     fait();
+  });
+  t.ready.catch(() => {
   });
   t.finished.finally(() => {
     document.documentElement.dataset.sens = "";
