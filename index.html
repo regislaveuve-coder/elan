@@ -11,7 +11,7 @@
 <link rel="icon" href="icones/icone-192.png">
 <link rel="apple-touch-icon" href="icones/icone-192.png">
 <link rel="preload" href="font/lexend.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css?v=0.9.10">
+<link rel="stylesheet" href="app.css?v=0.9.11">
 </head>
 <body>
 <header id="tete"><div class="fond"></div><button id="retour" class="rond" aria-label="Retour" hidden></button><strong id="titre">Élan</strong><button id="son" class="rond" aria-label="Son"></button></header>
@@ -21,6 +21,21 @@
 <div id="voile" hidden></div>
 <div id="info" role="status" aria-live="polite"></div>
 <noscript>Cette application a besoin de JavaScript.</noscript>
-<script type="module" src="app.js?v=0.9.10"></script>
+<script>
+// Filet de secours : si l'appli ne démarre pas (version abîmée), on efface la copie locale et on reprend celle du site.
+setTimeout(async function () {
+  if (window.elanPret || !navigator.onLine) return;
+  var der = +sessionStorage.getItem('elan.secours') || 0;
+  if (Date.now() - der < 60000) return;
+  sessionStorage.setItem('elan.secours', Date.now());
+  try {
+    var l = await navigator.serviceWorker.getRegistrations(); for (var r of l) if (r.scope.indexOf(location.pathname.replace(/[^/]*$/, '')) > 0) await r.unregister();
+    var c = await caches.keys(); for (var k of c) if (k.indexOf('elan-') === 0 && k !== 'elan-medias') await caches.delete(k);
+    await fetch('index.html', { cache: 'reload' }); await fetch('./', { cache: 'reload' });
+  } catch (e) { /* on recharge quand même */ }
+  location.reload();
+}, 8000);
+</script>
+<script type="module" src="app.js?v=0.9.11"></script>
 </body>
 </html>

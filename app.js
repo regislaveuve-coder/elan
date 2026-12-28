@@ -1,7 +1,7 @@
-import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, REPOS, JOURS } from './donnees.js?v=0.9.10';
-import { MEDIAS } from './medias.js?v=0.9.10';
+import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, REPOS, JOURS } from './donnees.js?v=0.9.11';
+import { MEDIAS } from './medias.js?v=0.9.11';
 
-const VERSION = '0.9.10';
+const VERSION = '0.9.11';
 const VITE = location.hostname === 'localhost' ? +(new URLSearchParams(location.search).get('vite') || 1) : 1; // accéléré, essais locaux seulement
 const $ = (s, r = document) => r.querySelector(s);
 const TOUT = { ...EXERCICES, ...Object.fromEntries(ECHAUFFEMENT.map(e => [e.id, e])), r1: { nom: 'Respiration' } };
@@ -350,10 +350,10 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); invite = e; $
 addEventListener('appinstalled', () => { invite = null; $('#installer')?.setAttribute('hidden', ''); info('L’appli est installée.'); });
 const hors = t => { etatHors = t; const h = $('#hors'); if (h) h.textContent = t; };
 
-async function gardeVideos() { // enregistre les vidéos une par une, reprend où ça s'est arrêté
+async function gardeVideos() { // enregistre les vidéos une par une, reprend où ça s'est arrêté (une vidéo en cours de lecture répond 206 : on la redemande entière)
   if (!('caches' in window)) return hors('Non disponible');
   const c = await caches.open('elan-medias'), l = Object.values(MEDIAS); let n = 0, rate = 0;
-  for (const u of l) { try { if (!await c.match(u)) { let r = await fetch(u, { cache: 'reload' }); if (r.status === 206) r = await fetch(u + '&entier', { cache: 'no-store' }); if (r.status !== 200) throw 0; // 206 : vidéo déjà en cours de lecture await c.put(u, r); } n++; hors(n < l.length ? `${Math.round(n / l.length * 100)} %` : 'Enregistrées'); } catch { rate++; } }
+  for (const u of l) { try { if (!await c.match(u)) { let r = await fetch(u, { cache: 'reload' }); if (r.status === 206) r = await fetch(u + '&entier', { cache: 'no-store' }); if (r.status !== 200) throw 0; await c.put(u, r); } n++; hors(n < l.length ? `${Math.round(n / l.length * 100)} %` : 'Enregistrées'); } catch { rate++; } }
   if (rate) return hors(navigator.onLine ? 'Incomplet' : 'Pas de réseau');
   const bon = new Set(l.map(u => new URL(u, location).href)); for (const k of await c.keys()) if (!bon.has(k.url)) await c.delete(k);
   navigator.storage?.persist?.().catch(() => {});
@@ -376,6 +376,7 @@ async function appliqueMaj() {
 }
 
 /* =================== DÉPART =================== */
+window.elanPret = true; // voir le filet de secours dans index.html
 $('#retour').innerHTML = I.retour; $('#son').dataset.son = 'rond';
 vue = history.state?.p ? history.state : { p: 'accueil' }; if (vue.p === 'fiche' && !EXERCICES[vue.id]) vue = { p: 'accueil' }; history.replaceState({ ...vue }, ''); rendu();
 if ('speechSynthesis' in window) speechSynthesis.getVoices();
