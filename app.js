@@ -1,7 +1,7 @@
 var _a, _b;
-import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, REPOS, JOURS } from "./donnees.js?v=1.0.0";
-import { MEDIAS, PROVISOIRES } from "./medias.js?v=1.0.0";
-const VERSION = "1.0.0";
+import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, REPOS, JOURS } from "./donnees.js?v=1.0.1";
+import { MEDIAS, PROVISOIRES } from "./medias.js?v=1.0.1";
+const VERSION = "1.0.1";
 const VITE = location.hostname === "localhost" ? +(new URLSearchParams(location.search).get("vite") || 1) : 1;
 const $ = (s, r = document) => r.querySelector(s);
 const TOUT = { ...EXERCICES, r1: { nom: "Respiration" } };
@@ -223,7 +223,7 @@ function changeSon() {
   if (sonMode !== "voix") tais();
   reveilleSon();
   if (sonMode === "voix") dis("voix");
-  else bip(660, 880);
+  else top321();
   info(SONS[sonMode][0], 1600);
   majSon();
 }
@@ -565,7 +565,7 @@ function source(v, id) {
   }
 }
 function etape() {
-  var _a2, _b2;
+  var _a2;
   const x = E(), v = $("#vs"), pan = $("#pan"), ex = EXERCICES[x.id];
   S.pause = false;
   S.relance = 0;
@@ -591,7 +591,7 @@ function etape() {
     } catch {
     }
   } else if (x.t !== "serie") joue(v);
-  if (x.t === "work") {
+  if (x.t === "work" || x.t === "serie" || x.t === "temps") {
     tais();
     depart();
   }
@@ -630,17 +630,17 @@ function etape() {
     inst: x.change ? "c-" + x.c : "i-" + x.id,
     rest: x.s + 1 === x.tours ? "dernier-tour" : "repos-court"
   }[x.t];
-  const delai = !S.stop ? 0 : ((_a2 = S.e[S.i - 1]) == null ? void 0 : _a2.t) === "work" && x.t !== "rest" ? 1900 : 900;
+  const delai = x.t === "temps" ? 1e3 : !S.stop ? 0 : x.t !== "rest" && x.t !== "repos" ? 1900 : 900;
   x.voix = dit ? { k: dit, a: delai / 1e3 } : null;
   x.presse = 0;
   if (dit) {
-    if (S.stop) setTimeout(() => {
+    if (delai) setTimeout(() => {
       if (S && E() === x && !S.pause) dis(dit);
     }, delai);
     else dis(dit);
   }
   S.stop = false;
-  (_b2 = $(".gros:not(.clair),.pause", pan)) == null ? void 0 : _b2.focus({ preventScroll: true });
+  (_a2 = $(".gros:not(.clair),.pause", pan)) == null ? void 0 : _a2.focus({ preventScroll: true });
 }
 const CHRONO = { inst: 1, work: 1, rest: 1 }, FIXE = { pret: 1, rest: 1 };
 const part = (x) => {
@@ -683,7 +683,7 @@ function tic(t) {
     if (S.bipS !== n && n > 0) {
       S.bipS = n;
       $("#gros").innerHTML = `<div class="grandchiffre"><b>${n}</b></div>`;
-      if (n < 4) bip(520, 520, 0.12, 0.13);
+      if (n < 4) top321();
     }
   } else {
     (_a2 = $(".anneau")) == null ? void 0 : _a2.style.setProperty("--r", reste / x.d);
@@ -691,7 +691,7 @@ function tic(t) {
     if (r && r.textContent != n) r.textContent = n;
     if (n !== S.bipS) {
       S.bipS = n;
-      if (x.t !== "calme" && n <= 3 && n > 0) bip(520, 520, 0.12, 0.13);
+      if (x.t === "temps" && n <= 3 && n > 0) top321();
       if (x.t === "repos" && n === 12) {
         dis("reprise");
         info("Reprenez l’élastique tranquillement");
@@ -707,7 +707,15 @@ function tic(t) {
       }
     }
   }
-  if (reste <= 0) avance();
+  if (reste <= 0) {
+    if (x.t === "temps" && S.e[S.i + 1].t !== "temps") cloche(x);
+    avance();
+  }
+}
+function cloche(x) {
+  const y = S.e[S.i + 1];
+  S.stop = true;
+  stop(y.g !== x.g || y.t === "fin");
 }
 function chrono(x, v) {
   var _a2;
@@ -736,9 +744,7 @@ function chrono(x, v) {
       S.effort = (S.effort || 0) + x.d;
       S.series++;
       S.exos[x.id] = 1;
-      const y = S.e[S.i + 1];
-      S.stop = true;
-      stop(y.g !== x.g || y.t === "fin");
+      cloche(x);
     }
   }
   if (reste <= 0) avance();
@@ -749,8 +755,7 @@ function serie(x, v) {
     S.reps += total;
     S.series++;
     S.exos[x.id] = 1;
-    bip(660, 660, 0.15, 0.15);
-    bip(880, 880, 0.3, 0.15, 0.16);
+    cloche(x);
     return avance();
   }
   if (n + 1 !== S.n) {
@@ -777,7 +782,7 @@ function serie(x, v) {
     const o = $("#ordre");
     o.className = "ordre " + (effort ? "effort" : "retour");
     o.innerHTML = effort ? `${ex.effort}<span>et soufflez</span>` : `${ex.retour}<span>en inspirant</span>`;
-    effort ? bip(560, 760, 0.18, 0.15) : bip(420, 340, 0.22, 0.11);
+    if (S.t > 0.4) effort ? bip(560, 760, 0.18, 0.15) : bip(420, 340, 0.22, 0.11);
   }
 }
 function pause(oui = !S.pause) {
@@ -850,9 +855,10 @@ function fin() {
     ${!S.series ? "" : `<div class="chiffres"><div><b>${min}</b>minute${min > 1 ? "s" : ""}</div><div><b>${S.series}</b>${S.st === "sifflet" ? "tour" : "série"}${S.series > 1 ? "s" : ""}</div>${S.st === "sifflet" ? `<div><b>${Math.floor((S.effort || 0) / 60)}:${String((S.effort || 0) % 60).padStart(2, "0")}</b>d’effort</div>` : `<div><b>${S.reps}</b>mouvement${S.reps > 1 ? "s" : ""}</div>`}</div>`}
     ${S.series ? "<p>Pensez à boire un verre d’eau.</p>" : ""}<button class="gros" data-s="terminer">Terminer</button></div>`);
   $(".final .gros").focus({ preventScroll: true });
-  const apres = S.stop ? 2 : 0;
-  [523, 659, 784, 1047].forEach((f, k) => bip(f, f, 0.4, 0.13, apres + k * 0.14));
-  setTimeout(() => dis((S == null ? void 0 : S.series) ? "bravo" : "bientot"), (apres + 0.5) * 1e3);
+  if (S.series && !S.stop) siffle("fin");
+  setTimeout(() => {
+    if (S) dis(S.series ? "bravo" : "bientot");
+  }, S.series ? 2500 : 500);
 }
 let sortie = false;
 $("#seance").addEventListener("click", (e) => {
