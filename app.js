@@ -1,7 +1,7 @@
 var _a;
-import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, REPOS, JOURS } from "./donnees.js?v=0.9.17";
-import { MEDIAS } from "./medias.js?v=0.9.17";
-const VERSION = "0.9.17";
+import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, REPOS, JOURS } from "./donnees.js?v=0.9.18";
+import { MEDIAS } from "./medias.js?v=0.9.18";
+const VERSION = "0.9.18";
 const VITE = location.hostname === "localhost" ? +(new URLSearchParams(location.search).get("vite") || 1) : 1;
 const $ = (s, r = document) => r.querySelector(s);
 const TOUT = { ...EXERCICES, r1: { nom: "Respiration" } };

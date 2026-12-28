@@ -138,7 +138,7 @@ export const EXERCICES = {
   }
 };
 export const ECHAUFFEMENT = [
-  { id: "w1", nom: "Épaules", duree: 45, consigne: "Roulez les épaules vers l’arrière, doucement." },
+  { id: "w1", nom: "Épaules", duree: 45, consigne: "Amenez les mains vers les hanches et ouvrez les épaules vers l’arrière, doucement." },
   { id: "w2", nom: "Marche assise", duree: 60, consigne: "Levez un genou, puis l’autre, à votre rythme." },
   { id: "w3", nom: "Poignets et chevilles", duree: 45, consigne: "Pliez les poignets vers le haut, puis vers le bas. Bougez aussi les chevilles." }
 ];
