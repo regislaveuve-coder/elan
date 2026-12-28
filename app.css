@@ -1263,6 +1263,14 @@ li + li > .ligne {
   font-weight: 600;
   margin-bottom: 8px;
 }
+.chrono .tour span {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 1px 11px;
+  border-radius: 99px;
+  background: rgb(0 0 0/.24);
+  font-variant-numeric: tabular-nums;
+}
 .chrono .commandes button {
   background: rgb(0 0 0/.24);
   color: #fff;

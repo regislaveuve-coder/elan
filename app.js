@@ -1,7 +1,7 @@
 var _a;
-import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, REPOS, JOURS } from "./donnees.js?v=0.9.21";
-import { MEDIAS, PROVISOIRES } from "./medias.js?v=0.9.21";
-const VERSION = "0.9.21";
+import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, REPOS, JOURS } from "./donnees.js?v=0.9.22";
+import { MEDIAS, PROVISOIRES } from "./medias.js?v=0.9.22";
+const VERSION = "0.9.22";
 const VITE = location.hostname === "localhost" ? +(new URLSearchParams(location.search).get("vite") || 1) : 1;
 const $ = (s, r = document) => r.querySelector(s);
 const TOUT = { ...EXERCICES, r1: { nom: "Respiration" } };
@@ -167,7 +167,12 @@ function sonne(k, vol = 1) {
 const siffle = (k) => {
   if (sonMode === "muet" || !audio) return;
   if (sons[k]) sonne(k);
-  else bip(2100, 2100, 0.5, 0.3);
+  else bip(k === "depart" ? 2100 : 1270, k === "depart" ? 2100 : 1270, 0.5, 0.3);
+};
+const top321 = () => {
+  if (sonMode === "muet" || !audio) return;
+  if (sons.top) sonne("top");
+  else bip(520, 520, 0.13, 0.2);
 };
 const vibre = (v) => {
   var _a2;
@@ -532,8 +537,8 @@ function etape() {
   const cycles = () => `<div class="cycles" aria-hidden="true">${S.e.filter((y) => y.g === x.g && y.c === x.c && y.t !== "inst").map((y) => `<i class="${y.t}" style="flex:${y.d} 1 0%;--v:${S.e.indexOf(y) < S.i ? 1 : 0}" ${y === x ? 'id="part"' : ""}></i>`).join("")}</div>`;
   const P = {
     inst: () => `<div class="rang"><div><span id="mot">${x.change ? "Changez" : "Installez"}</span><h2>${ex.nom}${x.c ? `<br><small>Jambe ${x.c}</small>` : ""}</h2></div><b id="reste">${x.d}</b></div><ol class="etapes">${(x.change ? ex.montage.slice(1) : ex.montage).map((m) => `<li>${m}</li>`).join("")}</ol><div class="commandes"><button data-s="plus">+ 15 s</button><button class="pause" data-s="pause" aria-label="Pause">${I.pause}</button><button data-s="vite">C’est prêt</button></div>`,
-    work: () => `${cadran(`${x.s} sur ${x.tours}`)}${cycles()}<p class="tour">${ex.nom}${cote}</p>${cmd("Passer", "Montage")}`,
-    rest: () => `${cadran(`Ensuite : effort ${x.s + 1} sur ${x.tours}`)}${cycles()}<p class="tour">${ex.nom}${cote}</p>${cmd("Passer", "+ 15 s")}`,
+    work: () => `${cadran(`${x.s} sur ${x.tours}`)}${cycles()}<p class="tour">${ex.nom}${cote}<span id="total"></span></p>${cmd("Passer", "Montage")}`,
+    rest: () => `${cadran(`Ensuite : effort ${x.s + 1} sur ${x.tours}`)}${cycles()}<p class="tour">${ex.nom}${cote}<span id="total"></span></p>${cmd("Passer", "+ 15 s")}`,
     verif: () => `<h2>On vérifie, puis on y va</h2><ul class="liste-check">${["Chaise stable, sans roulettes, contre un mur", "Chaussures fermées aux pieds", "Un verre d’eau à portée de main", "Élastique en bon état, sans fissure"].map((l) => `<li>${I.ok}<span>${l}</span></li>`).join("")}</ul><div class="pile"><button class="gros" data-s="suite">Je suis prêt</button></div>`,
     temps: () => `<div class="rang"><div><p class="petit">Échauffement</p><h2>${TOUT[x.id].nom}</h2></div>${anneau}</div><p style="margin:8px 0 16px">${TOUT[x.id].consigne}</p>${cmd("Passer", "+ 15 s")}`,
     montage: () => `<p class="petit">${ex.zone}</p><h2>${ex.nom}</h2>${ex.poignees ? `<button class="mini" data-s="zoom"><span class="g"><img src="${image("poignee")}" alt=""><span><b>${ex.montage[0]}</b><br><span class="petit">Toucher pour agrandir</span></span></span></button>` : `<p style="margin-top:12px"><b>${ex.montage[0]}</b></p>`}<ol class="etapes" style="margin-top:14px">${ex.montage.slice(1).map((m) => `<li>${m}</li>`).join("")}</ol><div class="pile"><div class="cote un"><button class="gros clair" data-s="saute">Passer</button><button class="gros" data-s="suite">Je suis prêt</button></div></div>`,
@@ -561,10 +566,13 @@ function etape() {
     inst: x.change ? "c-" + x.c : "i-" + x.id,
     rest: x.s + 1 === x.tours ? "dernier-tour" : "repos-court"
   }[x.t];
+  const delai = !S.stop ? 0 : ((_a2 = S.e[S.i - 1]) == null ? void 0 : _a2.t) === "work" && x.t !== "rest" ? 1900 : 900;
+  x.voix = dit ? { k: dit, a: delai / 1e3 } : null;
+  x.presse = 0;
   if (dit) {
     if (S.stop) setTimeout(() => {
       if (S && E() === x && !S.pause) dis(dit);
-    }, ((_a2 = S.e[S.i - 1]) == null ? void 0 : _a2.t) === "work" && x.t !== "rest" ? 1900 : 900);
+    }, delai);
     else dis(dit);
   }
   S.stop = false;
@@ -589,7 +597,7 @@ function tic(t) {
       if (S.bipR !== k) {
         S.bipR = k;
         r.textContent = k;
-        bip(520, 520, 0.12, 0.16);
+        top321();
       }
       return;
     }
@@ -645,8 +653,13 @@ function chrono(x, v) {
   if (n !== S.bipS && n > 0) {
     S.bipS = n;
     r.textContent = n;
+    const tt = $("#total");
+    if (tt) {
+      const s = n + S.e.reduce((a, y, k) => a + (k > S.i && y.g === x.g && y.c === x.c && y.t !== "inst" ? y.d : 0), 0);
+      tt.textContent = `Reste ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    }
     if (n <= 3) {
-      bip(520, 520, 0.14, 0.2);
+      top321();
       r.classList.remove("bond");
       void r.offsetWidth;
       r.classList.add("bond");
@@ -661,7 +674,7 @@ function chrono(x, v) {
       S.exos[x.id] = 1;
       const y = S.e[S.i + 1];
       S.stop = true;
-      stop(y.t !== "rest");
+      stop(y.g !== x.g || y.t === "fin");
     }
   }
   if (reste <= 0) avance();
@@ -726,6 +739,7 @@ function pause(oui = !S.pause) {
   if (oui) {
     v.pause();
     tais();
+    E().voix = null;
   } else {
     reveilleSon();
     if (!FIXE[E().t] && !S.relance) joue(v);
@@ -799,7 +813,13 @@ $("#seance").addEventListener("click", (e) => {
     quitter,
     suite: avance,
     vite() {
-      x.d = Math.min(x.d, S.t + 5);
+      const son = x.voix && sonMode === "voix" && sons[x.voix.k], voix = son && !x.presse ? x.voix.a + son.duration - S.t : 0;
+      if (x.presse) {
+        tais();
+        x.voix = null;
+      } else if (voix > 1) info("On démarre après l’explication.", 2200);
+      x.presse = 1;
+      x.d = Math.min(x.d, S.t + Math.max(5, voix + 4));
       if (S.pause) pause(false);
     },
     pause: () => pause(),
