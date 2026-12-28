@@ -3,11 +3,7 @@ export const EXERCICES = {
     nom: "Tirage assis",
     zone: "Milieu du dos",
     bienfait: "Pour se tenir droit",
-    series: 2,
-    reps: 10,
     poignees: true,
-    effort: "Tirez",
-    retour: "Revenez",
     montage: [
       "Glissez les deux poignées sur l’élastique.",
       "Jambes allongées, un peu pliées. Passez l’élastique sous les deux semelles.",
@@ -26,11 +22,7 @@ export const EXERCICES = {
     nom: "Poussée avant",
     zone: "Poitrine et bras",
     bienfait: "Pour se relever d’un fauteuil",
-    series: 2,
-    reps: 10,
     poignees: true,
-    effort: "Poussez",
-    retour: "Revenez",
     montage: [
       "Glissez les deux poignées sur l’élastique.",
       "Passez l’élastique dans votre dos, sous les aisselles, entre vous et le dossier.",
@@ -49,11 +41,7 @@ export const EXERCICES = {
     nom: "Flexion des bras",
     zone: "Biceps",
     bienfait: "Pour porter les courses",
-    series: 2,
-    reps: 10,
     poignees: true,
-    effort: "Montez",
-    retour: "Descendez",
     montage: [
       "Glissez les deux poignées sur l’élastique.",
       "Passez un seul brin sous les deux chaussures, pieds à plat.",
@@ -72,11 +60,7 @@ export const EXERCICES = {
     nom: "Ouverture des bras",
     zone: "Épaules et haut du dos",
     bienfait: "Pour ouvrir la poitrine",
-    series: 2,
-    reps: 8,
     poignees: false,
-    effort: "Ouvrez",
-    retour: "Refermez",
     montage: [
       "Pas de poignées pour cet exercice.",
       "Tenez un seul brin devant vous, mains écartées de la largeur des épaules.",
@@ -94,12 +78,8 @@ export const EXERCICES = {
     nom: "Presse de jambe",
     zone: "Cuisses",
     bienfait: "Pour les escaliers et la marche",
-    series: 2,
-    reps: 10,
     poignees: true,
     cotes: true,
-    effort: "Poussez",
-    retour: "Pliez",
     montage: [
       "Glissez les deux poignées sur l’élastique.",
       "Faites un tour complet autour de la chaussure, sous le milieu du pied.",
@@ -118,11 +98,7 @@ export const EXERCICES = {
     nom: "Ouverture des genoux",
     zone: "Hanches et fessiers",
     bienfait: "Pour l’équilibre",
-    series: 2,
-    reps: 12,
     poignees: false,
-    effort: "Ouvrez",
-    retour: "Refermez",
     montage: [
       "Pas de poignées pour cet exercice.",
       "Passez l’élastique à plat sous les deux cuisses, juste au-dessus des genoux.",
@@ -136,18 +112,13 @@ export const EXERCICES = {
     erreur: "Buste penché en avant, tête basse, visage crispé.",
     astuce: "Les pieds ne bougent pas, seuls les genoux s’ouvrent."
   },
-  // Pour aller plus loin : au sol. bas = on descend d'abord (3 s), puis on pousse (2 s).
+  // Pour aller plus loin : au sol.
   ex7: {
     nom: "Pompes avec élastique",
     zone: "Poitrine, bras et gainage",
     bienfait: "Pour garder de la force dans le haut du corps",
-    series: 2,
-    reps: 5,
     poignees: false,
     plus: true,
-    bas: true,
-    effort: "Poussez",
-    retour: "Descendez",
     montage: [
       "Pas de poignées pour cet exercice.",
       "À genoux, passez l’élastique dans votre dos, à plat sur les omoplates.",
@@ -161,19 +132,14 @@ export const EXERCICES = {
     ],
     bon: "Corps droit, ventre serré.",
     erreur: "Bassin qui tombe, dos creusé, tête basse.",
-    astuce: "L’élastique reste sur les omoplates, jamais sur le cou. Trop dur ? Finissez la série sur les genoux."
+    astuce: "L’élastique reste sur les omoplates, jamais sur le cou. Trop dur ? Finissez sur les genoux."
   },
   ex8: {
     nom: "Pompes sur les genoux",
     zone: "Poitrine et bras",
-    bienfait: "Pour apprendre le geste ou finir une série",
-    series: 2,
-    reps: 8,
+    bienfait: "Pour apprendre le geste, ou finir quand ça devient dur",
     poignees: false,
     plus: true,
-    bas: true,
-    effort: "Poussez",
-    retour: "Descendez",
     montage: [
       "Pas de poignées pour cet exercice.",
       "À genoux, passez l’élastique dans votre dos, à plat sur les omoplates.",
@@ -212,5 +178,4 @@ export const TEMPOS = {
   moyen: { nom: "Moyen", w: 30, r: 30, n: 3 },
   tabata: { nom: "Tabata", w: 20, r: 10, n: 8, max: 4 }
 };
-export const REPOS = 60;
 export const JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];

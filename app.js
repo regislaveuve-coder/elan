@@ -1,7 +1,7 @@
 var _a, _b;
-import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, REPOS, JOURS } from "./donnees.js?v=1.0.1";
-import { MEDIAS, PROVISOIRES } from "./medias.js?v=1.0.1";
-const VERSION = "1.0.1";
+import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, JOURS } from "./donnees.js?v=1.1.0";
+import { MEDIAS, PROVISOIRES } from "./medias.js?v=1.1.0";
+const VERSION = "1.1.0";
 const VITE = location.hostname === "localhost" ? +(new URLSearchParams(location.search).get("vite") || 1) : 1;
 const $ = (s, r = document) => r.querySelector(s);
 const TOUT = { ...EXERCICES, r1: { nom: "Respiration" } };
@@ -35,12 +35,11 @@ const joursDe = () => {
   for (const [j, l] of Object.entries(PROGRAMMES[programme].jours)) o[j] = pompes ? l.map((id) => id === "ex2" ? pompes : id) : l;
   return o;
 };
-let style = memo.lire("style", "guide") === "sifflet" ? "sifflet" : "guide";
 let tempo = memo.lire("tempo", "doux");
 if (!TEMPOS[tempo]) tempo = "doux";
-let sonMode = memo.lire("son", "voix");
+let sonMode = memo.lire("sons", "voix");
+if (!["voix", "bips", "muet"].includes(sonMode)) sonMode = "voix";
 let histo = memo.lire("histo", []);
-let ajust = memo.lire("ajust", {});
 const cle = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const plus = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const jourFait = (d) => histo.some((h) => h.jour === cle(d) && h.complet);
@@ -53,16 +52,7 @@ function prochaine(depuis = /* @__PURE__ */ new Date(), inclus = true) {
   }
 }
 const quand = (n) => n === 0 ? "aujourd’hui" : n === 1 ? "demain" : JOURS[plus(/* @__PURE__ */ new Date(), n).getDay()];
-const repsDe = (id) => Math.max(4, EXERCICES[id].reps + (ajust[id] || 0));
-function minutes(ids) {
-  if (style === "sifflet") return Math.round((construit(ids, false).e.reduce((a, x) => a + (x.d || 0), 0) + 30) / 60);
-  let s = ECHAUFFEMENT.reduce((a, e) => a + e.duree + 5, 0) + 60;
-  for (const id of ids) {
-    const e = EXERCICES[id], c = e.cotes ? 2 : 1;
-    s += 35 + e.series * c * (repsDe(id) * 5 + 5) + (e.series - 1) * REPOS + (c - 1) * e.series * 15;
-  }
-  return Math.round(s / 60);
-}
+const minutes = (ids) => Math.round((construit(ids, false).e.reduce((a, x) => a + (x.d || 0), 0) + 30) / 60);
 const trait = (d, w = 2.2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const I = {
   retour: trait('<path d="M15 5l-7 7 7 7"/>', 2.8),
@@ -219,7 +209,7 @@ const SONS = { voix: ["Voix et bips", I.voix], bips: ["Bips seulement", I.bip], 
 function changeSon() {
   const l = Object.keys(SONS);
   sonMode = l[(l.indexOf(sonMode) + 1) % l.length];
-  memo.ecrire("son", sonMode);
+  memo.ecrire("sons", sonMode);
   if (sonMode !== "voix") tais();
   reveilleSon();
   if (sonMode === "voix") dis("voix");
@@ -248,12 +238,12 @@ async function garde(oui) {
 let vue = { p: "accueil" }, minuterieHeros;
 const enSeance = () => !$("#seance").hidden;
 function accueil() {
-  const maj = /* @__PURE__ */ new Date(), pr = prochaine(maj), auj = (pr == null ? void 0 : pr.n) === 0, fini = jourFait(maj), jours = joursDe(), ids = style === "sifflet" ? pr.ids.slice(0, TEMPOS[tempo].max) : pr.ids;
+  const maj = /* @__PURE__ */ new Date(), pr = prochaine(maj), auj = (pr == null ? void 0 : pr.n) === 0, fini = jourFait(maj), jours = joursDe(), ids = pr.ids.slice(0, TEMPOS[tempo].max);
   const lundi = plus(maj, -((maj.getDay() + 6) % 7));
   const titre = auj ? programme === "complet" ? "Séance complète" : "Séance courte" : fini ? "Bravo, c’est fait" : "Repos aujourd’hui";
   const sous = auj ? `${ids.length} exercices, environ ${minutes(ids)} minutes` : `Prochaine séance ${quand(pr.n)}`;
   const cours = seanceEnCours();
-  const debut = plus(lundi, -21), total = histo.filter((h) => h.jour >= cle(debut)).reduce((a, h) => ({ s: a.s + 1, m: a.m + (h.min || 0), r: a.r + (h.reps || 0) }), { s: 0, m: 0, r: 0 });
+  const debut = plus(lundi, -21), total = histo.filter((h) => h.jour >= cle(debut)).reduce((a, h) => ({ s: a.s + 1, m: a.m + (h.min || 0), t: a.t + (h.series || 0) }), { s: 0, m: 0, t: 0 });
   const ligne = (id, nom, detail, ouvrable = true) => `<li><button class="ligne ${ouvrable ? "" : "fixe"}" ${ouvrable ? `data-fiche="${id}"` : "disabled"}><span class="g"><span class="vignette"><img src="${image(id + "v")}" alt="" loading="lazy"></span><span><b>${nom}</b><span class="petit">${detail}</span></span>${I.suite}</span></button></li>`;
   return `
   <section class="heros"><div class="mots"><p class="date">${maj.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }).replace(/^./, (c) => c.toUpperCase())}</p><h1>${titre}</h1><p>${sous}</p></div>
@@ -266,14 +256,13 @@ function accueil() {
   }).join("")}</ul></section>
   <section class="zone"><h2>Mon rythme</h2><div class="choix">${Object.entries(PROGRAMMES).map(([k, p]) => `<button data-prog="${k}" aria-pressed="${k === programme}"><b>${p.nom}</b><span>${p.resume}</span></button>`).join("")}</div></section>
   <section class="zone"><h2>Ajouter des pompes</h2><div class="choix trois">${[["", "Aucune", "Séance assise"], ["ex7", "Pompes", "Sur les pieds"], ["ex8", "Pompes", "Sur les genoux"]].map(([k, n, t]) => `<button data-pompes="${k}" aria-pressed="${k === pompes}"><b>${n}</b><span>${t}</span></button>`).join("")}</div><p class="petit" style="margin-top:12px">Avec l’élastique, au sol. Elles remplacent la poussée avant dans vos séances.</p></section>
-  <section class="zone"><h2>Ma façon de faire</h2><div class="choix">${[["guide", "Guidée", "On compte les mouvements"], ["sifflet", "Au sifflet", "Effort et repos chronométrés"]].map(([k, n, t]) => `<button data-style="${k}" aria-pressed="${k === style}"><b>${n}</b><span>${t}</span></button>`).join("")}</div>
-    ${style === "sifflet" ? `<div class="choix trois">${Object.entries(TEMPOS).map(([k, t]) => `<button data-tempo="${k}" aria-pressed="${k === tempo}"><b>${t.nom}</b><span class="temps" aria-label="${t.w} secondes d’effort, ${t.r} secondes de repos"><i class="e" style="flex:${t.w}">${t.w}</i><i style="flex:${t.r}">${t.r}</i></span></button>`).join("")}</div>
-    <p class="petit" style="margin-top:12px">${TEMPOS[tempo].n} efforts par exercice. ${tempo === "tabata" ? "Repos très court : à garder pour les jours de forme. Le geste reste lent." : "Secondes d’effort en orange, de repos en bleu."}</p>` : ""}</section>
+  <section class="zone"><h2>Effort et repos</h2><div class="choix trois">${Object.entries(TEMPOS).map(([k, t]) => `<button data-tempo="${k}" aria-pressed="${k === tempo}"><b>${t.nom}</b><span class="temps" aria-label="${t.w} secondes d’effort, ${t.r} secondes de repos"><i class="e" style="flex:${t.w}">${t.w}</i><i style="flex:${t.r}">${t.r}</i></span></button>`).join("")}</div>
+    <p class="petit" style="margin-top:12px">${TEMPOS[tempo].n} tours par exercice. ${tempo === "tabata" ? "Repos très court : à garder pour les jours de forme. Le geste reste lent." : "Secondes d’effort en orange, de repos en bleu."}</p></section>
   <section class="zone"><h2>${auj ? "Au programme" : `Au programme ${quand(pr.n)}`}</h2><ul>
     ${ligne("e1", "Échauffement", "3 minutes, debout, sans élastique", false)}
     ${ids.map((id) => ligne(id, EXERCICES[id].nom, dose(id))).join("")}
     ${ligne("r1", "Respiration", "1 minute pour finir au calme", false)}</ul></section>
-  <section class="zone"><h2>Mes 4 semaines</h2><div class="chiffres"><div><b>${total.s}</b>séance${total.s > 1 ? "s" : ""}</div><div><b>${total.m}</b>minute${total.m > 1 ? "s" : ""}</div><div><b>${total.r}</b>mouvement${total.r > 1 ? "s" : ""}</div></div>
+  <section class="zone"><h2>Mes 4 semaines</h2><div class="chiffres"><div><b>${total.s}</b>séance${total.s > 1 ? "s" : ""}</div><div><b>${total.m}</b>minute${total.m > 1 ? "s" : ""}</div><div><b>${total.t}</b>tour${total.t > 1 ? "s" : ""}</div></div>
     <div class="grille" aria-hidden="true">${[..."LMMJVSD"].map((l) => `<b>${l}</b>`).join("")}${[...Array(28)].map((_, i) => {
     const d = plus(debut, i);
     return `<i class="${jourFait(d) ? "fait" : jours[d.getDay()] ? "prevu" : ""} ${d > maj ? "futur" : ""} ${cle(d) === cle(maj) ? "auj" : ""}"></i>`;
@@ -290,12 +279,8 @@ const vedettes = (ids) => {
   return l.length ? l : Object.keys(EXERCICES).filter(pret);
 };
 const affiches = (plus2) => `<div class="galerie">${Object.entries(EXERCICES).filter(([, e]) => !e.plus === !plus2).map(([id, e]) => `
-  <button class="affiche ${e.plus ? "sol" : ""}" data-fiche="${id}"><img src="${image(id + "a")}" alt=""><video data-vue src="${video(id)}" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>${bientot(id)}<span class="bas"><b>${e.nom}</b><span>${e.zone}</span><em>${style === "sifflet" ? `${efforts(id)} × ${TEMPOS[tempo].w} s` : `${e.series} × ${repsDe(id)}`}</em></span></button>`).join("")}</div>`;
-const dose = (id) => {
-  const e = EXERCICES[id];
-  if (style === "sifflet") return `${efforts(id)} fois ${TEMPOS[tempo].w} secondes${e.cotes ? ", chaque jambe" : ""}`;
-  return `${e.series} séries de ${repsDe(id)}${e.cotes ? ", chaque jambe" : ""}`;
-};
+  <button class="affiche ${e.plus ? "sol" : ""}" data-fiche="${id}"><img src="${image(id + "a")}" alt=""><video data-vue src="${video(id)}" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>${bientot(id)}<span class="bas"><b>${e.nom}</b><span>${e.zone}</span><em>${efforts(id)} × ${TEMPOS[tempo].w} s</em></span></button>`).join("")}</div>`;
+const dose = (id) => `${efforts(id)} fois ${TEMPOS[tempo].w} secondes${EXERCICES[id].cotes ? ", chaque jambe" : ""}`;
 const exos = () => `<div class="titre-page"><h1>Les exercices</h1><p class="petit">Touchez un exercice pour voir la fiche.</p></div>${affiches(false)}<div class="titre-page"><h2>Pour aller plus loin</h2><p class="petit">Au sol, quand vous êtes en forme. Deux fois par semaine au plus.</p></div>${affiches(true)}`;
 function fiche(id) {
   const e = EXERCICES[id];
@@ -445,8 +430,8 @@ function entete() {
 }
 addEventListener("scroll", entete, { passive: true });
 let S = null, boucle = 0, dernier = 0;
-function construit(ids, solo, st = style, tp = tempo) {
-  if (st === "sifflet" && !solo && TEMPOS[tp].max) ids = ids.slice(0, TEMPOS[tp].max);
+function construit(ids, solo, tp = tempo) {
+  if (!solo && TEMPOS[tp].max) ids = ids.slice(0, TEMPOS[tp].max);
   const e = [];
   let g = 0, avant = null;
   if (!solo) {
@@ -456,25 +441,15 @@ function construit(ids, solo, st = style, tp = tempo) {
   }
   for (const id of ids) {
     const x = EXERCICES[id], cotes = x.cotes ? ["gauche", "droite"] : [null];
-    if (st === "sifflet") {
-      const { w, r } = TEMPOS[tp], tours = efforts(id, tp);
-      cotes.forEach((c, k) => {
-        e.push({ t: "inst", id, c, change: k > 0, d: k ? 35 : avant === x.poignees ? 45 : 60, g });
-        for (let s = 1; s <= tours; s++) {
-          e.push({ t: "work", id, s, c, tours, d: w, g });
-          if (s < tours) e.push({ t: "rest", id, s, c, tours, d: r, g });
-        }
-      });
-      avant = x.poignees;
-      g++;
-      continue;
-    }
-    e.push({ t: "montage", id, g });
-    for (let s = 1; s <= x.series; s++) cotes.forEach((c, k) => {
-      e.push({ t: "pret", id, s, c, d: 5, g }, { t: "serie", id, s, c, g });
-      if (k < cotes.length - 1) e.push({ t: "change", id, s, c: cotes[k + 1], d: 15, g });
-      else if (s < x.series) e.push({ t: "repos", id, s, c: cotes[0], d: REPOS, g });
+    const { w, r } = TEMPOS[tp], tours = efforts(id, tp);
+    cotes.forEach((c, k) => {
+      e.push({ t: "inst", id, c, change: k > 0, d: k ? 35 : avant === x.poignees ? 45 : 60, g });
+      for (let s = 1; s <= tours; s++) {
+        e.push({ t: "work", id, s, c, tours, d: w, g });
+        if (s < tours) e.push({ t: "rest", id, s, c, tours, d: r, g });
+      }
     });
+    avant = x.poignees;
     g++;
   }
   if (!solo) {
@@ -486,17 +461,17 @@ function construit(ids, solo, st = style, tp = tempo) {
 }
 function seanceEnCours() {
   const c = memo.lire("cours", null);
-  return c && Date.now() - c.quand < 3 * 36e5 && c.i > 0 ? c : null;
+  return (c == null ? void 0 : c.st) === "sifflet" && Date.now() - c.quand < 3 * 36e5 && c.i > 0 ? c : null;
 }
-function ouvre(ids, { solo = false, i = 0, stats, st = style, tp = tempo } = {}) {
+function ouvre(ids, { solo = false, i = 0, stats, tp = tempo } = {}) {
   var _a2;
   reveilleSon();
-  const c = construit(ids, solo, st, tp);
+  const c = construit(ids, solo, tp);
   if (i >= c.e.length) i = 0;
   while (c.e[i].t === "work" || c.e[i].t === "rest") i--;
-  S = { ids, solo, st, tp, ...c, i, t: 0, pause: false, reps: 0, series: 0, exos: {}, debut: Date.now(), actif: 0, ...stats };
+  S = { ids, solo, tp, ...c, i, t: 0, pause: false, series: 0, exos: {}, debut: Date.now(), actif: 0, ...stats };
   const s = $("#seance");
-  s.innerHTML = `<div class="scene"><video id="vs" muted loop playsinline preload="auto" disablepictureinpicture></video><div id="gros"></div></div>
+  s.innerHTML = `<div class="scene"><video id="vs" muted loop playsinline preload="auto" disablepictureinpicture></video></div>
     <div class="hautbar"><button class="rond" data-s="quitter" aria-label="Arrêter la séance">${I.fermer}</button><div class="fil" aria-hidden="true">${"<i></i>".repeat(S.groupes)}</div><button class="rond" data-a="son" data-son="rond"></button></div>
     <div class="panneau" id="pan"></div>`;
   const cta = (_a2 = $("#dock .gros")) == null ? void 0 : _a2.getBoundingClientRect();
@@ -540,7 +515,7 @@ function sauve() {
   if (S.solo) return;
   const x = E();
   if (x.t === "fin") return memo.ecrire("cours", null);
-  memo.ecrire("cours", { ids: S.ids, i: S.i, st: S.st, tp: S.tp, quand: Date.now(), ou: x.id ? TOUT[x.id].nom.toLowerCase() : "le début", stats: { reps: S.reps, series: S.series, exos: S.exos, actif: S.actif, effort: S.effort } });
+  memo.ecrire("cours", { ids: S.ids, i: S.i, st: "sifflet", tp: S.tp, quand: Date.now(), ou: x.id ? TOUT[x.id].nom.toLowerCase() : "le début", stats: { series: S.series, exos: S.exos, actif: S.actif, effort: S.effort } });
 }
 function avance() {
   S.i++;
@@ -570,14 +545,12 @@ function etape() {
   S.pause = false;
   S.relance = 0;
   S.phase = null;
-  S.n = 0;
   S.bipS = null;
   sauve();
   const chr = CHRONO[x.t];
   $("#seance").classList.remove("en-pause");
   $("#seance").classList.toggle("sifflet", !!chr);
   pan.className = chr ? "chrono " + x.t : "panneau";
-  $("#gros").innerHTML = "";
   document.querySelectorAll(".fil i").forEach((b, k) => b.style.setProperty("--v", k < x.g ? 1 : k > x.g ? 0 : part(x)));
   if (x.t === "fin") return fin();
   const cote = x.c ? `, jambe ${x.c}` : "", demo = x.t === "verif" ? "r1" : x.id;
@@ -590,8 +563,8 @@ function etape() {
       v.currentTime = 0;
     } catch {
     }
-  } else if (x.t !== "serie") joue(v);
-  if (x.t === "work" || x.t === "serie" || x.t === "temps") {
+  } else joue(v);
+  if (x.t === "work" || x.t === "temps") {
     tais();
     depart();
   }
@@ -600,37 +573,28 @@ function etape() {
   const cadran = (sous) => `<button class="cadran" data-s="pause" aria-label="Pause ou reprise"><span id="mot">${x.t === "work" ? "Effort" : "Repos"}</span><b id="reste">${x.d}</b><span class="sous" id="ordre">${sous}</span></button>`;
   const cycles = () => `<div class="cycles" aria-hidden="true">${S.e.filter((y) => y.g === x.g && y.c === x.c && y.t !== "inst").map((y) => `<i class="${y.t}" style="flex:${y.d} 1 0%;--v:${S.e.indexOf(y) < S.i ? 1 : 0}" ${y === x ? 'id="part"' : ""}></i>`).join("")}</div>`;
   const P = {
-    inst: () => `<div class="rang"><div><span id="mot">${x.change ? "Changez de jambe" : "Installez-vous"}</span><h2>${ex.nom}${x.c ? `<br><small>Jambe ${x.c}</small>` : ""}</h2></div><b id="reste">${x.d}</b></div><ol class="etapes">${(x.change ? ex.montage.slice(1) : ex.montage).map((m) => `<li>${m}</li>`).join("")}</ol><div class="commandes"><button data-s="plus">+ 15 s</button><button class="pause" data-s="pause" aria-label="Pause">${I.pause}</button><button data-s="vite">Je suis prêt</button></div>`,
+    inst: () => `<div class="rang"><div><span id="mot">${x.change ? "Changez de jambe" : "Installez-vous"}</span><h2>${ex.nom}${x.c ? `<br><small>Jambe ${x.c}</small>` : ""}</h2></div><b id="reste">${x.d}</b></div><ol class="etapes">${(x.change ? ex.montage.slice(1) : ex.montage).map((m, k) => `<li><span>${m}${ex.poignees && !x.change && !k ? ' <button class="voir" data-s="aide">Voir la photo</button>' : ""}</span></li>`).join("")}</ol><div class="commandes"><button data-s="plus">+ 15 s</button><button class="pause" data-s="pause" aria-label="Pause">${I.pause}</button><button data-s="vite">Je suis prêt</button></div>`,
     work: () => `${cadran(`${x.s} sur ${x.tours}`)}${cycles()}<p class="tour">${ex.nom}${cote}<span id="total"></span></p>${cmd("Passer", "Montage")}`,
-    rest: () => `${cadran(`Ensuite : effort ${x.s + 1} sur ${x.tours}`)}${cycles()}<p class="tour">${ex.nom}${cote}<span id="total"></span></p>${cmd("Passer", "+ 15 s")}`,
+    rest: () => `${cadran(`Ensuite : tour ${x.s + 1} sur ${x.tours}`)}${cycles()}<p class="tour">${ex.nom}${cote}<span id="total"></span></p>${cmd("Passer", "+ 15 s")}`,
     verif: () => `<h2>On vérifie, puis on y va</h2><ul class="liste-check">${["Chaise stable, sans roulettes, contre un mur", "Chaussures fermées aux pieds", "Un verre d’eau à portée de main", "Élastique en bon état, sans fissure"].map((l) => `<li>${I.ok}<span>${l}</span></li>`).join("")}</ul><div class="pile"><button class="gros" data-s="suite">Je suis prêt</button></div>`,
     temps: () => `<div class="rang"><div><p class="petit">Échauffement</p><h2>${TOUT[x.id].nom}</h2></div>${anneau}</div><p style="margin:8px 0 16px">${TOUT[x.id].consigne}</p>${cmd("Passer", "+ 15 s")}`,
-    montage: () => `<p class="petit">${ex.zone}</p><h2>${ex.nom}</h2>${ex.poignees ? `<button class="mini" data-s="zoom"><span class="g"><img src="${image("poignee")}" alt=""><span><b>${ex.montage[0]}</b><br><span class="petit">Toucher pour agrandir</span></span></span></button>` : `<p style="margin-top:12px"><b>${ex.montage[0]}</b></p>`}<ol class="etapes" style="margin-top:14px">${ex.montage.slice(1).map((m) => `<li>${m}</li>`).join("")}</ol><div class="pile"><div class="cote un"><button class="gros clair" data-s="saute">Passer</button><button class="gros" data-s="suite">Je suis prêt</button></div></div>`,
-    pret: () => `<p class="petit">Série ${x.s} sur ${ex.series}${cote}</p><h2>${ex.nom}</h2><p style="margin:8px 0 16px">${ex.geste[0]}</p>${cmd("Passer", "Montage")}`,
-    serie: () => `<div class="rang"><div><p class="petit" style="margin-bottom:8px">Série ${x.s} sur ${ex.series}${x.c ? `<br>Jambe ${x.c}` : ""}</p><div class="compte" id="compte" aria-live="off">1<small> / ${repsDe(x.id)}</small></div></div><div class="ordre" id="ordre"></div></div><div class="elastique" aria-hidden="true"><i id="bande"></i></div>${cmd("Passer", "Montage")}`,
-    change: () => `<div class="rang"><div><p class="petit">On change de jambe</p><h2>Placez l’élastique, jambe ${x.c}</h2></div>${anneau}</div><p style="margin-top:8px">${ex.montage[1]}</p><div class="pile"><div class="cote"><button class="gros clair" data-s="plus">+ 15 s</button><button class="gros" data-s="suite">Je suis prêt</button></div></div>`,
-    repos: () => `<div class="rang"><div><p class="petit">Série ${x.s} terminée</p><h2>Repos</h2><p>Respirez, relâchez les épaules.</p></div>${anneau}</div><p style="margin-top:14px;font-weight:600">C’était comment ?</p><div class="ressenti">${[["dur", "Trop dur"], ["bien", "Bien"], ["facile", "Facile"]].map(([k, t]) => `<button class="puce" data-r="${k}" aria-pressed="false">${t}</button>`).join("")}</div><div class="pile" style="margin-top:14px"><div class="cote"><button class="gros clair" data-s="plus">+ 15 s</button><button class="gros" data-s="suite">Reprendre</button></div></div>`,
     calme: () => `<div class="rang"><div><p class="petit">Pour finir</p><h2 id="ordre"></h2></div>${anneau}</div><p style="margin:8px 0 16px">Respirez lentement. Buvez un verre d’eau après.</p>${cmd("Passer", "+ 15 s")}`
   };
   pan.classList.remove("entre");
   pan.innerHTML = P[x.t]();
   pan.scrollTop = 0;
   void pan.offsetWidth;
-  if (x.t !== "serie" && x.t !== "work" && x.t !== "rest") pan.classList.add("entre");
+  if (x.t !== "work" && x.t !== "rest") pan.classList.add("entre");
   pan.style.setProperty("--r", 1);
   const dit = {
     // noms des sons enregistrés
     verif: "verif",
     temps: x.id,
-    montage: "m-" + x.id,
-    pret: `s${x.s}${x.c ? "-" + x.c : ""}`,
-    change: "c-" + x.c,
-    repos: "repos",
     calme: "calme",
     inst: x.change ? "c-" + x.c : "i-" + x.id,
     rest: x.s + 1 === x.tours ? "dernier-tour" : "repos-court"
   }[x.t];
-  const delai = x.t === "temps" ? 1e3 : !S.stop ? 0 : x.t !== "rest" && x.t !== "repos" ? 1900 : 900;
+  const delai = x.t === "temps" ? 1e3 : !S.stop ? 0 : x.t !== "rest" ? 1900 : 900;
   x.voix = dit ? { k: dit, a: delai / 1e3 } : null;
   x.presse = 0;
   if (dit) {
@@ -642,7 +606,7 @@ function etape() {
   S.stop = false;
   (_a2 = $(".gros:not(.clair),.pause", pan)) == null ? void 0 : _a2.focus({ preventScroll: true });
 }
-const CHRONO = { inst: 1, work: 1, rest: 1 }, FIXE = { pret: 1, rest: 1 };
+const CHRONO = { inst: 1, work: 1, rest: 1 }, FIXE = { rest: 1 };
 const part = (x) => {
   const l = S.e.filter((y) => y.g === x.g);
   return l.length > 1 ? l.indexOf(x) / l.length : 0;
@@ -656,11 +620,11 @@ function tic(t) {
   const x = E(), v = $("#vs");
   if (S.relance > 0) {
     S.relance -= dt;
-    const k = Math.ceil(S.relance), r = $("#reste");
+    const k = Math.ceil(S.relance), r2 = $("#reste");
     if (k > 0) {
       if (S.bipR !== k) {
         S.bipR = k;
-        r.textContent = k;
+        r2.textContent = k;
         top321();
       }
       return;
@@ -676,35 +640,22 @@ function tic(t) {
   S.t += dt;
   S.actif += dt;
   if (CHRONO[x.t]) return chrono(x, v);
-  if (x.t === "serie") return serie(x, v);
   if (!x.d) return;
   const reste = Math.max(0, x.d - S.t), n = Math.ceil(reste);
-  if (x.t === "pret") {
-    if (S.bipS !== n && n > 0) {
-      S.bipS = n;
-      $("#gros").innerHTML = `<div class="grandchiffre"><b>${n}</b></div>`;
-      if (n < 4) top321();
-    }
-  } else {
-    (_a2 = $(".anneau")) == null ? void 0 : _a2.style.setProperty("--r", reste / x.d);
-    const r = $("#reste");
-    if (r && r.textContent != n) r.textContent = n;
-    if (n !== S.bipS) {
-      S.bipS = n;
-      if (x.t === "temps" && n <= 3 && n > 0) top321();
-      if (x.t === "repos" && n === 12) {
-        dis("reprise");
-        info("Reprenez l’élastique tranquillement");
-      }
-    }
-    if (x.t === "calme") {
-      const p = S.t % 10 < 4 ? "Inspirez" : "Soufflez";
-      if (S.phase !== p) {
-        S.phase = p;
-        $("#ordre").textContent = p;
-        bip(p === "Inspirez" ? 330 : 440, p === "Inspirez" ? 440 : 330, 0.7, 0.09);
-        if (S.t % 10 < 0.5 && v.readyState) v.currentTime = 0;
-      }
+  (_a2 = $(".anneau")) == null ? void 0 : _a2.style.setProperty("--r", reste / x.d);
+  const r = $("#reste");
+  if (r && r.textContent != n) r.textContent = n;
+  if (n !== S.bipS) {
+    S.bipS = n;
+    if (x.t === "temps" && n <= 3 && n > 0) top321();
+  }
+  if (x.t === "calme") {
+    const p = S.t % 10 < 4 ? "Inspirez" : "Soufflez";
+    if (S.phase !== p) {
+      S.phase = p;
+      $("#ordre").textContent = p;
+      bip(p === "Inspirez" ? 330 : 440, p === "Inspirez" ? 440 : 330, 0.7, 0.09);
+      if (S.t % 10 < 0.5 && v.readyState) v.currentTime = 0;
     }
   }
   if (reste <= 0) {
@@ -748,42 +699,6 @@ function chrono(x, v) {
     }
   }
   if (reste <= 0) avance();
-}
-function serie(x, v) {
-  const ex = EXERCICES[x.id], total = repsDe(x.id), n = Math.floor(S.t / 5), r = S.t % 5;
-  if (n >= total) {
-    S.reps += total;
-    S.series++;
-    S.exos[x.id] = 1;
-    cloche(x);
-    return avance();
-  }
-  if (n + 1 !== S.n) {
-    S.n = n + 1;
-    const c = $("#compte");
-    c.firstChild.textContent = S.n;
-    c.classList.remove("bond");
-    void c.offsetWidth;
-    c.classList.add("bond");
-    if (v.readyState && Math.abs(v.currentTime - r) > 0.09) v.currentTime = r;
-    joue(v);
-    const reste = total - n;
-    if (total >= 8 && reste === Math.floor(total / 2)) dis("n" + reste);
-    else if (reste === 1) dis("derniere");
-  } else if (v.readyState > 2 && !v.seeking) {
-    const ecart = Math.abs(v.currentTime - r);
-    if (ecart > 0.35 && ecart < 4.65) v.currentTime = r;
-    if (v.paused) joue(v);
-  }
-  const effort = ex.bas ? r >= 3 : r < 2, f = ex.bas ? effort ? (r - 3) / 2 : 1 - r / 3 : effort ? r / 2 : 1 - (r - 2) / 3;
-  $("#bande").style.setProperty("--e", (f * f * (3 - 2 * f)).toFixed(3));
-  if (S.phase !== effort) {
-    S.phase = effort;
-    const o = $("#ordre");
-    o.className = "ordre " + (effort ? "effort" : "retour");
-    o.innerHTML = effort ? `${ex.effort}<span>et soufflez</span>` : `${ex.retour}<span>en inspirant</span>`;
-    if (S.t > 0.4) effort ? bip(560, 760, 0.18, 0.15) : bip(420, 340, 0.22, 0.11);
-  }
 }
 function pause(oui = !S.pause) {
   if (!S || E().t === "fin" || !$(".pause")) return;
@@ -845,14 +760,14 @@ function fin() {
   garde(false);
   $("#vs").pause();
   if (S.series) {
-    histo.push({ jour: cle(/* @__PURE__ */ new Date()), complet, min, reps: S.reps, series: S.series, exos: Object.keys(S.exos) });
+    histo.push({ jour: cle(/* @__PURE__ */ new Date()), complet, min, series: S.series, exos: Object.keys(S.exos) });
     histo = histo.slice(-400);
     memo.ecrire("histo", histo);
   }
   const pr = prochaine(/* @__PURE__ */ new Date(), !complet);
   $("#seance").insertAdjacentHTML("beforeend", `<div class="final" role="dialog" aria-label="Séance terminée">${S.series ? `<div class="fete" aria-hidden="true">${[...Array(22)].map((_, k) => `<i style="--x:${k * 37 % 100}vw;--t:${k * 53 % 360}deg;--d:${k * 29 % 90 / 100}s"></i>`).join("")}</div>` : ""}<svg class="boucle" viewBox="0 0 320 170" aria-hidden="true"><path pathLength="1" d="M160 85C120 20 30 15 25 85s95 65 135 0 130-70 135 0-95 65-135 0"/>${S.series ? '<path class="coche" pathLength="1" d="M124 86l26 27 48-54"/>' : ""}</svg>
     <div><h1>${S.series ? "Bravo !" : "À bientôt"}</h1><p style="margin-top:8px">${complet ? "Séance terminée. " : S.series ? "C’est toujours ça de fait. " : ""}${S.solo ? "" : `Rendez-vous ${quand(pr.n)}.`}</p></div>
-    ${!S.series ? "" : `<div class="chiffres"><div><b>${min}</b>minute${min > 1 ? "s" : ""}</div><div><b>${S.series}</b>${S.st === "sifflet" ? "tour" : "série"}${S.series > 1 ? "s" : ""}</div>${S.st === "sifflet" ? `<div><b>${Math.floor((S.effort || 0) / 60)}:${String((S.effort || 0) % 60).padStart(2, "0")}</b>d’effort</div>` : `<div><b>${S.reps}</b>mouvement${S.reps > 1 ? "s" : ""}</div>`}</div>`}
+    ${!S.series ? "" : `<div class="chiffres"><div><b>${min}</b>minute${min > 1 ? "s" : ""}</div><div><b>${S.series}</b>tour${S.series > 1 ? "s" : ""}</div><div><b>${Math.floor((S.effort || 0) / 60)}:${String((S.effort || 0) % 60).padStart(2, "0")}</b>d’effort</div></div>`}
     ${S.series ? "<p>Pensez à boire un verre d’eau.</p>" : ""}<button class="gros" data-s="terminer">Terminer</button></div>`);
   $(".final .gros").focus({ preventScroll: true });
   if (S.series && !S.stop) siffle("fin");
@@ -862,24 +777,16 @@ function fin() {
 }
 let sortie = false;
 $("#seance").addEventListener("click", (e) => {
-  var _a2, _b2, _c, _d;
-  const b = e.target.closest("[data-s],[data-r]");
+  var _a2, _b2;
+  const b = e.target.closest("[data-s]");
   if (!b || !S) return;
   reveilleSon();
   const x = E();
-  if (b.dataset.r) {
-    b.parentNode.querySelectorAll("button").forEach((p) => p.setAttribute("aria-pressed", p === b));
-    const base = (_a2 = S.ajustAvant) != null ? _a2 : S.ajustAvant = {}, k = x.id;
-    (_b2 = base[k]) != null ? _b2 : base[k] = ajust[k] || 0;
-    ajust[k] = Math.max(-4, Math.min(4, base[k] + { dur: -2, bien: 0, facile: 2 }[b.dataset.r]));
-    memo.ecrire("ajust", ajust);
-    return info({ dur: `On passe à ${repsDe(k)}. Laissez plus de mou.`, bien: "Parfait, on garde ce rythme.", facile: `On passe à ${repsDe(k)} mouvements.` }[b.dataset.r]);
-  }
   const plusT = () => {
     x.d += 15;
     $("#info").classList.remove("vu");
   };
-  (_d = (_c = {
+  (_b2 = (_a2 = {
     quitter,
     suite: avance,
     vite() {
@@ -907,11 +814,8 @@ $("#seance").addEventListener("click", (e) => {
         if (!avait) pause(false);
       };
       feuille(`<h2>Installer l’élastique</h2>${ex.poignees ? `<div class="photo"><img src="${image("poignee")}" alt=""></div>` : ""}<ol class="etapes" style="margin-top:16px">${ex.montage.map((m) => `<li>${m}</li>`).join("")}</ol><div class="pile"><button class="gros" data-a="ok">Reprendre</button></div>`, { ok, fermer: ok });
-    },
-    zoom() {
-      feuille(`<h2>Monter une poignée</h2><div class="photo"><img style="aspect-ratio:1" src="${image("poignee")}" alt=""></div><p>Ouvrez la fente avec le pouce et poussez l’élastique dedans. Il traverse la poignée et ressort des deux côtés.</p><div class="pile"><button class="gros" data-a="ok">Compris</button></div>`, {});
     }
-  })[b.dataset.s]) == null ? void 0 : _d.call(_c);
+  })[b.dataset.s]) == null ? void 0 : _b2.call(_a2);
 });
 document.addEventListener("click", (e) => {
   var _a2, _b2, _c;
@@ -939,13 +843,12 @@ document.addEventListener("click", (e) => {
     $(`[data-pompes="${pompes}"]`).focus({ preventScroll: true });
     return;
   }
-  if (b.dataset.style || b.dataset.tempo) {
-    if (b.dataset.style) memo.ecrire("style", style = b.dataset.style);
-    else memo.ecrire("tempo", tempo = b.dataset.tempo);
-    const y = scrollY, s = b.dataset.style ? `[data-style=${style}]` : `[data-tempo=${tempo}]`;
+  if (b.dataset.tempo) {
+    memo.ecrire("tempo", tempo = b.dataset.tempo);
+    const y = scrollY;
     rendu(false);
     scrollTo(0, y);
-    $(s).focus({ preventScroll: true });
+    $(`[data-tempo=${tempo}]`).focus({ preventScroll: true });
     return;
   }
   if (b.id === "version") return verifie(true);
@@ -961,7 +864,7 @@ document.addEventListener("click", (e) => {
     },
     reprendre() {
       const c = seanceEnCours();
-      c ? ouvre(c.ids, { i: c.i, stats: c.stats, st: c.st || "guide", tp: TEMPOS[c.tp] ? c.tp : "doux" }) : rendu();
+      c ? ouvre(c.ids, { i: c.i, stats: c.stats, tp: TEMPOS[c.tp] ? c.tp : "doux" }) : rendu();
     },
     oublier() {
       memo.ecrire("cours", null);
