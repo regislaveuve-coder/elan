@@ -1,7 +1,7 @@
 var _a;
-import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, REPOS, JOURS } from "./donnees.js?v=0.9.20";
-import { MEDIAS, PROVISOIRES } from "./medias.js?v=0.9.20";
-const VERSION = "0.9.20";
+import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, REPOS, JOURS } from "./donnees.js?v=0.9.21";
+import { MEDIAS, PROVISOIRES } from "./medias.js?v=0.9.21";
+const VERSION = "0.9.21";
 const VITE = location.hostname === "localhost" ? +(new URLSearchParams(location.search).get("vite") || 1) : 1;
 const $ = (s, r = document) => r.querySelector(s);
 const TOUT = { ...EXERCICES, r1: { nom: "Respiration" } };
@@ -119,6 +119,7 @@ function reveilleSon() {
   try {
     audio != null ? audio : audio = new (window.AudioContext || window.webkitAudioContext)();
     if (audio.state === "suspended") audio.resume();
+    chargeSons();
   } catch {
   }
 }
@@ -135,53 +136,38 @@ function bip(f, f2 = f, duree = 0.16, vol = 0.16, dans = 0) {
   o.start(t);
   o.stop(t + duree + 0.03);
 }
-function sifflet(...coups) {
-  if (sonMode === "muet" || !audio) return;
-  try {
-    let quand2 = audio.currentTime + 0.02;
-    for (const duree of coups) {
-      const fin2 = quand2 + duree, sortie2 = audio.createGain(), roule = audio.createGain(), bille = audio.createOscillator(), force = audio.createGain();
-      sortie2.gain.setValueAtTime(0, quand2);
-      sortie2.gain.linearRampToValueAtTime(1, quand2 + 0.025);
-      sortie2.gain.setValueAtTime(1, fin2 - 0.06);
-      sortie2.gain.linearRampToValueAtTime(0, fin2);
-      roule.gain.value = 0.65;
-      bille.frequency.value = 32;
-      force.gain.value = 0.35;
-      bille.connect(force).connect(roule.gain);
-      for (const [f, vol] of [[2050, 0.42], [2230, 0.32], [3080, 0.08]]) {
-        const o = audio.createOscillator(), g = audio.createGain();
-        o.frequency.setValueAtTime(f * 0.9, quand2);
-        o.frequency.linearRampToValueAtTime(f, quand2 + 0.05);
-        g.gain.value = vol;
-        o.connect(g).connect(roule);
-        o.start(quand2);
-        o.stop(fin2);
-      }
-      const n = Math.ceil(audio.sampleRate * duree), tampon = audio.createBuffer(1, n, audio.sampleRate), c = tampon.getChannelData(0);
-      for (let i = 0; i < n; i++) c[i] = Math.random() * 2 - 1;
-      const air = audio.createBufferSource(), filtre = audio.createBiquadFilter(), ga = audio.createGain();
-      air.buffer = tampon;
-      filtre.type = "bandpass";
-      filtre.frequency.value = 2300;
-      filtre.Q.value = 2;
-      ga.gain.value = 0.12;
-      air.connect(filtre).connect(ga).connect(roule);
-      air.start(quand2);
-      roule.connect(sortie2).connect(audio.destination);
-      bille.start(quand2);
-      bille.stop(fin2);
-      quand2 = fin2 + 0.13;
-    }
-  } catch {
+const sons = {};
+let parle = null;
+function chargeSons() {
+  if (!audio) return;
+  for (const u of Object.keys(MEDIAS)) {
+    if (!u.startsWith("son/")) continue;
+    const k = u.slice(4, -4);
+    if (k in sons) continue;
+    sons[k] = null;
+    fetch(MEDIAS[u]).then((r) => {
+      if (!r.ok) throw 0;
+      return r.arrayBuffer();
+    }).then((b) => new Promise((ok, non) => audio.decodeAudioData(b, ok, non))).then((b) => {
+      sons[k] = b;
+      if (demande && demande.k === k && Date.now() - demande.t < 2500) dis(k);
+    }).catch(() => {
+      delete sons[k];
+    });
   }
 }
-const depart = () => {
-  sifflet(0.75);
-  vibre(500);
-}, stop = () => {
-  sifflet(0.2, 0.32);
-  vibre([150, 110, 300]);
+function sonne(k, vol = 1) {
+  const s = audio.createBufferSource(), g = audio.createGain();
+  s.buffer = sons[k];
+  g.gain.value = vol;
+  s.connect(g).connect(audio.destination);
+  s.start();
+  return s;
+}
+const siffle = (k) => {
+  if (sonMode === "muet" || !audio) return;
+  if (sons[k]) sonne(k);
+  else bip(2100, 2100, 0.5, 0.3);
 };
 const vibre = (v) => {
   var _a2;
@@ -190,24 +176,32 @@ const vibre = (v) => {
   } catch {
   }
 };
-function dis(txt) {
-  if (sonMode !== "voix" || !("speechSynthesis" in window)) return;
-  try {
-    speechSynthesis.cancel();
-    const m = new SpeechSynthesisUtterance(txt);
-    m.lang = "fr-FR";
-    m.rate = 0.96;
-    const v = speechSynthesis.getVoices().find((v2) => v2.lang.replace("_", "-").startsWith("fr"));
-    if (v) m.voice = v;
-    speechSynthesis.speak(m);
-  } catch {
-  }
+const depart = () => {
+  siffle("depart");
+  vibre(500);
+}, stop = (dernier2) => {
+  siffle(dernier2 ? "fin" : "arret");
+  vibre(dernier2 ? [200, 120, 200, 120, 700] : [150, 110, 300]);
+};
+let demande = null;
+function dis(k) {
+  tais();
+  if (sonMode !== "voix" || !audio || !k) return;
+  if (sons[k]) {
+    demande = null;
+    try {
+      parle = sonne(k, 1);
+    } catch {
+    }
+  } else demande = { k, t: Date.now() };
 }
 const tais = () => {
+  demande = null;
   try {
-    speechSynthesis.cancel();
+    parle == null ? void 0 : parle.stop();
   } catch {
   }
+  parle = null;
 };
 const SONS = { voix: ["Voix et bips", I.voix], bips: ["Bips seulement", I.bip], muet: ["Muet", I.muet] };
 function changeSon() {
@@ -216,7 +210,8 @@ function changeSon() {
   memo.ecrire("son", sonMode);
   if (sonMode !== "voix") tais();
   reveilleSon();
-  bip(660, 880);
+  if (sonMode === "voix") dis("voix");
+  else bip(660, 880);
   info(SONS[sonMode][0], 1600);
   majSon();
 }
@@ -241,7 +236,7 @@ async function garde(oui) {
 let vue = { p: "accueil" }, minuterieHeros;
 const enSeance = () => !$("#seance").hidden;
 function accueil() {
-  const maj = /* @__PURE__ */ new Date(), pr = prochaine(maj), auj = (pr == null ? void 0 : pr.n) === 0, fini = jourFait(maj), jours = PROGRAMMES[programme].jours, ids = pr.ids;
+  const maj = /* @__PURE__ */ new Date(), pr = prochaine(maj), auj = (pr == null ? void 0 : pr.n) === 0, fini = jourFait(maj), jours = PROGRAMMES[programme].jours, ids = style === "sifflet" ? pr.ids.slice(0, TEMPOS[tempo].max) : pr.ids;
   const lundi = plus(maj, -((maj.getDay() + 6) % 7));
   const titre = auj ? programme === "complet" ? "Séance complète" : "Séance douceur" : fini ? "Bravo, c’est fait" : "Repos aujourd’hui";
   const sous = auj ? `${ids.length} exercices, environ ${minutes(ids)} minutes` : `Prochaine séance ${quand(pr.n)}`;
@@ -260,7 +255,7 @@ function accueil() {
   <section class="zone"><h2>Mon rythme</h2><div class="choix">${Object.entries(PROGRAMMES).map(([k, p]) => `<button data-prog="${k}" aria-pressed="${k === programme}"><b>${p.nom}</b><span>${p.resume}</span></button>`).join("")}</div></section>
   <section class="zone"><h2>Ma façon de faire</h2><div class="choix">${[["guide", "Guidée", "On compte les mouvements"], ["sifflet", "Au sifflet", "Effort et repos chronométrés"]].map(([k, n, t]) => `<button data-style="${k}" aria-pressed="${k === style}"><b>${n}</b><span>${t}</span></button>`).join("")}</div>
     ${style === "sifflet" ? `<div class="choix trois">${Object.entries(TEMPOS).map(([k, t]) => `<button data-tempo="${k}" aria-pressed="${k === tempo}"><b>${t.nom}</b><span class="temps" aria-label="${t.w} secondes d’effort, ${t.r} secondes de repos"><i class="e" style="flex:${t.w}">${t.w}</i><i style="flex:${t.r}">${t.r}</i></span></button>`).join("")}</div>
-    <p class="petit" style="margin-top:12px">${tempo === "tabata" ? "Repos très court : à garder pour les jours de forme. Le geste reste lent." : "Secondes d’effort en orange, de repos en bleu."}</p>` : ""}</section>
+    <p class="petit" style="margin-top:12px">${TEMPOS[tempo].n} efforts par exercice. ${tempo === "tabata" ? "Repos très court : à garder pour les jours de forme. Le geste reste lent." : "Secondes d’effort en orange, de repos en bleu."}</p>` : ""}</section>
   <section class="zone"><h2>${auj ? "Au programme" : `Au programme ${quand(pr.n)}`}</h2><ul>
     ${ligne("w1", "Échauffement", "3 minutes, sans élastique", false)}
     ${ids.map((id) => ligne(id, EXERCICES[id].nom, dose(id))).join("")}
@@ -276,7 +271,7 @@ function accueil() {
     <div class="reglage"><span>Vidéos sans connexion</span><span id="hors">${etatHors}</span></div>
     <button class="version" id="version">${I.maj}Version ${VERSION}</button></section>`;
 }
-const efforts = (id) => EXERCICES[id].cotes ? 2 : TEMPOS[tempo].n;
+const efforts = (id, tp = tempo) => EXERCICES[id].cotes ? Math.max(2, Math.round(TEMPOS[tp].n / 2)) : TEMPOS[tp].n;
 const vedettes = (ids) => {
   const pret = (id) => !PROVISOIRES.includes(id), l = ids.filter(pret);
   return l.length ? l : Object.keys(EXERCICES).filter(pret);
@@ -387,6 +382,7 @@ function entete() {
 addEventListener("scroll", entete, { passive: true });
 let S = null, boucle = 0, dernier = 0;
 function construit(ids, solo, st = style, tp = tempo) {
+  if (st === "sifflet" && !solo && TEMPOS[tp].max) ids = ids.slice(0, TEMPOS[tp].max);
   const e = [];
   let g = 0, avant = null;
   if (!solo) {
@@ -397,7 +393,7 @@ function construit(ids, solo, st = style, tp = tempo) {
   for (const id of ids) {
     const x = EXERCICES[id], cotes = x.cotes ? ["gauche", "droite"] : [null];
     if (st === "sifflet") {
-      const { w, r, n } = TEMPOS[tp], tours = x.cotes ? 2 : n;
+      const { w, r } = TEMPOS[tp], tours = efforts(id, tp);
       cotes.forEach((c, k) => {
         e.push({ t: "inst", id, c, change: k > 0, d: k ? 35 : avant === x.poignees ? 45 : 60, g });
         for (let s = 1; s <= tours; s++) {
@@ -474,7 +470,7 @@ function sauve() {
   if (S.solo) return;
   const x = E();
   if (x.t === "fin") return memo.ecrire("cours", null);
-  memo.ecrire("cours", { ids: S.ids, i: S.i, st: S.st, tp: S.tp, quand: Date.now(), ou: x.id ? TOUT[x.id].nom.toLowerCase() : "le début", stats: { reps: S.reps, series: S.series, exos: S.exos, actif: S.actif } });
+  memo.ecrire("cours", { ids: S.ids, i: S.i, st: S.st, tp: S.tp, quand: Date.now(), ou: x.id ? TOUT[x.id].nom.toLowerCase() : "le début", stats: { reps: S.reps, series: S.series, exos: S.exos, actif: S.actif, effort: S.effort } });
 }
 function avance() {
   S.i++;
@@ -499,7 +495,7 @@ function source(v, id) {
   }
 }
 function etape() {
-  var _a2, _b, _c;
+  var _a2, _b;
   const x = E(), v = $("#vs"), pan = $("#pan"), ex = EXERCICES[x.id];
   S.pause = false;
   S.relance = 0;
@@ -536,7 +532,7 @@ function etape() {
   const cycles = () => `<div class="cycles" aria-hidden="true">${S.e.filter((y) => y.g === x.g && y.c === x.c && y.t !== "inst").map((y) => `<i class="${y.t}" style="flex:${y.d} 1 0%;--v:${S.e.indexOf(y) < S.i ? 1 : 0}" ${y === x ? 'id="part"' : ""}></i>`).join("")}</div>`;
   const P = {
     inst: () => `<div class="rang"><div><span id="mot">${x.change ? "Changez" : "Installez"}</span><h2>${ex.nom}${x.c ? `<br><small>Jambe ${x.c}</small>` : ""}</h2></div><b id="reste">${x.d}</b></div><ol class="etapes">${(x.change ? ex.montage.slice(1) : ex.montage).map((m) => `<li>${m}</li>`).join("")}</ol><div class="commandes"><button data-s="plus">+ 15 s</button><button class="pause" data-s="pause" aria-label="Pause">${I.pause}</button><button data-s="vite">C’est prêt</button></div>`,
-    work: () => `${cadran(ex.effort)}${cycles()}<p class="tour">${ex.nom}, ${x.s} sur ${x.tours}${x.c ? `, ${x.c}` : ""}</p>${cmd("Passer", "Montage")}`,
+    work: () => `${cadran(`${x.s} sur ${x.tours}`)}${cycles()}<p class="tour">${ex.nom}${cote}</p>${cmd("Passer", "Montage")}`,
     rest: () => `${cadran(`Ensuite : effort ${x.s + 1} sur ${x.tours}`)}${cycles()}<p class="tour">${ex.nom}${cote}</p>${cmd("Passer", "+ 15 s")}`,
     verif: () => `<h2>On vérifie, puis on y va</h2><ul class="liste-check">${["Chaise stable, sans roulettes, contre un mur", "Chaussures fermées aux pieds", "Un verre d’eau à portée de main", "Élastique en bon état, sans fissure"].map((l) => `<li>${I.ok}<span>${l}</span></li>`).join("")}</ul><div class="pile"><button class="gros" data-s="suite">Je suis prêt</button></div>`,
     temps: () => `<div class="rang"><div><p class="petit">Échauffement</p><h2>${TOUT[x.id].nom}</h2></div>${anneau}</div><p style="margin:8px 0 16px">${TOUT[x.id].consigne}</p>${cmd("Passer", "+ 15 s")}`,
@@ -554,24 +550,25 @@ function etape() {
   if (x.t !== "serie" && x.t !== "work" && x.t !== "rest") pan.classList.add("entre");
   pan.style.setProperty("--r", 1);
   const dit = {
-    verif: "Bonjour. On vérifie la chaise, les chaussures et l’eau.",
-    temps: `${(_a2 = TOUT[x.id]) == null ? void 0 : _a2.nom}. ${(_b = TOUT[x.id]) == null ? void 0 : _b.consigne}`,
-    montage: `${ex == null ? void 0 : ex.nom}. Installez l’élastique, prenez votre temps.`,
-    pret: `Série ${x.s}${cote}.`,
-    change: `On change de jambe. Jambe ${x.c}.`,
-    repos: "Repos. Respirez bien.",
-    calme: "Pour finir, on respire lentement.",
-    inst: x.change ? `On change de jambe. Placez l’élastique, jambe ${x.c}.` : `${ex == null ? void 0 : ex.nom}. ${ex == null ? void 0 : ex.montage.join(" ")}`,
-    rest: "Repos."
+    // noms des sons enregistrés
+    verif: "verif",
+    temps: x.id,
+    montage: "m-" + x.id,
+    pret: `s${x.s}${x.c ? "-" + x.c : ""}`,
+    change: "c-" + x.c,
+    repos: "repos",
+    calme: "calme",
+    inst: x.change ? "c-" + x.c : "i-" + x.id,
+    rest: x.s + 1 === x.tours ? "dernier-tour" : "repos-court"
   }[x.t];
   if (dit) {
     if (S.stop) setTimeout(() => {
       if (S && E() === x && !S.pause) dis(dit);
-    }, 850);
+    }, ((_a2 = S.e[S.i - 1]) == null ? void 0 : _a2.t) === "work" && x.t !== "rest" ? 1900 : 900);
     else dis(dit);
   }
   S.stop = false;
-  (_c = $(".gros:not(.clair),.pause", pan)) == null ? void 0 : _c.focus({ preventScroll: true });
+  (_b = $(".gros:not(.clair),.pause", pan)) == null ? void 0 : _b.focus({ preventScroll: true });
 }
 const CHRONO = { inst: 1, work: 1, rest: 1 }, FIXE = { pret: 1, rest: 1 };
 const part = (x) => {
@@ -624,7 +621,7 @@ function tic(t) {
       S.bipS = n;
       if (x.t !== "calme" && n <= 3 && n > 0) bip(520, 520, 0.12, 0.13);
       if (x.t === "repos" && n === 12) {
-        dis("Reprenez l’élastique.");
+        dis("reprise");
         info("Reprenez l’élastique tranquillement");
       }
     }
@@ -654,25 +651,17 @@ function chrono(x, v) {
       void r.offsetWidth;
       r.classList.add("bond");
     }
-    if (x.t === "rest" && n === 10 && x.d >= 30) dis("Reprenez l’élastique.");
+    if (x.t === "rest" && n === 10 && x.d >= 30) dis("reprise");
   }
   if (x.t === "work") {
-    const p = S.t % 5, effort = p < 2;
-    if (S.phase !== effort) {
-      S.phase = effort;
-      $("#ordre").textContent = effort ? EXERCICES[x.id].effort : EXERCICES[x.id].retour;
-    }
-    if (v.readyState > 2 && !v.seeking) {
-      const ecart = Math.abs(v.currentTime - p);
-      if (ecart > 0.35 && ecart < 4.65) v.currentTime = p;
-      if (v.paused) joue(v);
-    }
+    if (v.paused && v.readyState > 2) joue(v);
     if (reste <= 0) {
-      S.reps += Math.round(x.d / 5);
+      S.effort = (S.effort || 0) + x.d;
       S.series++;
       S.exos[x.id] = 1;
+      const y = S.e[S.i + 1];
       S.stop = true;
-      stop();
+      stop(y.t !== "rest");
     }
   }
   if (reste <= 0) avance();
@@ -697,8 +686,8 @@ function serie(x, v) {
     if (v.readyState && Math.abs(v.currentTime - r) > 0.09) v.currentTime = r;
     joue(v);
     const reste = total - n;
-    if (total >= 8 && reste === Math.floor(total / 2)) dis(`Encore ${reste}`);
-    else if (reste === 1) dis("La dernière");
+    if (total >= 8 && reste === Math.floor(total / 2)) dis("n" + reste);
+    else if (reste === 1) dis("derniere");
   } else if (v.readyState > 2 && !v.seeking) {
     const ecart = Math.abs(v.currentTime - r);
     if (ecart > 0.35 && ecart < 4.65) v.currentTime = r;
@@ -780,12 +769,12 @@ function fin() {
   const pr = prochaine(/* @__PURE__ */ new Date(), !complet);
   $("#seance").insertAdjacentHTML("beforeend", `<div class="final" role="dialog" aria-label="Séance terminée"><svg class="boucle" viewBox="0 0 320 170" aria-hidden="true"><path pathLength="1" d="M160 85C120 20 30 15 25 85s95 65 135 0 130-70 135 0-95 65-135 0"/><path class="coche" pathLength="1" d="M124 86l26 27 48-54"/></svg>
     <div><h1>${S.series ? "Bravo !" : "À bientôt"}</h1><p style="margin-top:8px">${complet ? "Séance terminée. " : S.series ? "C’est toujours ça de fait. " : ""}${S.solo ? "" : `Rendez-vous ${quand(pr.n)}.`}</p></div>
-    <div class="chiffres"><div><b>${min}</b>minute${min > 1 ? "s" : ""}</div><div><b>${S.series}</b>série${S.series > 1 ? "s" : ""}</div><div><b>${S.reps}</b>mouvement${S.reps > 1 ? "s" : ""}</div></div>
+    <div class="chiffres"><div><b>${min}</b>minute${min > 1 ? "s" : ""}</div><div><b>${S.series}</b>${S.st === "sifflet" ? "tour" : "série"}${S.series > 1 ? "s" : ""}</div>${S.st === "sifflet" ? `<div><b>${Math.floor((S.effort || 0) / 60)}:${String((S.effort || 0) % 60).padStart(2, "0")}</b>d’effort</div>` : `<div><b>${S.reps}</b>mouvement${S.reps > 1 ? "s" : ""}</div>`}</div>
     <p>Pensez à boire un verre d’eau.</p><button class="gros" data-s="terminer">Terminer</button></div>`);
   $(".final .gros").focus({ preventScroll: true });
-  const apres = S.stop ? 0.9 : 0;
+  const apres = S.stop ? 2 : 0;
   [523, 659, 784, 1047].forEach((f, k) => bip(f, f, 0.4, 0.13, apres + k * 0.14));
-  dis(S.series ? "Bravo, c’est terminé. Pensez à boire un verre d’eau." : "À bientôt.");
+  setTimeout(() => dis((S == null ? void 0 : S.series) ? "bravo" : "bientot"), (apres + 0.5) * 1e3);
 }
 let sortie = false;
 $("#seance").addEventListener("click", (e) => {
@@ -973,25 +962,25 @@ async function gardeVideos() {
   });
 }
 let verif = 0;
-async function verifie(demande = false) {
-  if (!demande && Date.now() - verif < 6e4) return;
+async function verifie(demande2 = false) {
+  if (!demande2 && Date.now() - verif < 6e4) return;
   verif = Date.now();
   const b = $("#version");
-  if (demande) b == null ? void 0 : b.classList.add("tourne");
+  if (demande2) b == null ? void 0 : b.classList.add("tourne");
   try {
     const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
     if (!r.ok) throw 0;
     const { version } = await r.json();
     if (version === VERSION) {
-      if (demande) info("Vous avez la dernière version.");
+      if (demande2) info("Vous avez la dernière version.");
       return;
     }
-    if (!demande && sessionStorage.getItem("elan.maj") === version) return;
+    if (!demande2 && sessionStorage.getItem("elan.maj") === version) return;
     attente = version;
     if (enSeance()) return;
     await appliqueMaj();
   } catch {
-    if (demande) info("Pas de connexion. Réessayez plus tard.");
+    if (demande2) info("Pas de connexion. Réessayez plus tard.");
   } finally {
     setTimeout(() => b == null ? void 0 : b.classList.remove("tourne"), 500);
   }
@@ -1020,7 +1009,6 @@ vue = ((_a = history.state) == null ? void 0 : _a.p) ? history.state : { p: "acc
 if (vue.p === "fiche" && !EXERCICES[vue.id]) vue = { p: "accueil" };
 history.replaceState({ ...vue }, "");
 rendu();
-if ("speechSynthesis" in window) speechSynthesis.getVoices();
 if (sessionStorage.getItem("elan.maj") === VERSION) {
   sessionStorage.removeItem("elan.maj");
   info(`Appli à jour, version ${VERSION}.`);
