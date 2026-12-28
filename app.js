@@ -1,7 +1,7 @@
 var _a;
-import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, REPOS, JOURS } from "./donnees.js?v=0.9.18";
-import { MEDIAS } from "./medias.js?v=0.9.18";
-const VERSION = "0.9.18";
+import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, REPOS, JOURS } from "./donnees.js?v=0.9.19";
+import { MEDIAS } from "./medias.js?v=0.9.19";
+const VERSION = "0.9.19";
 const VITE = location.hostname === "localhost" ? +(new URLSearchParams(location.search).get("vite") || 1) : 1;
 const $ = (s, r = document) => r.querySelector(s);
 const TOUT = { ...EXERCICES, r1: { nom: "Respiration" } };
@@ -249,7 +249,7 @@ function accueil() {
   const ligne = (id, nom, detail, ouvrable = true) => `<li><button class="ligne ${ouvrable ? "" : "fixe"}" ${ouvrable ? `data-fiche="${id}"` : "disabled"}><span class="g"><span class="vignette"><img src="${image(id + "v")}" alt="" loading="lazy"></span><span><b>${nom}</b><span class="petit">${detail}</span></span>${I.suite}</span></button></li>`;
   return `
   <section class="heros"><div class="mots"><p class="date">${maj.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }).replace(/^./, (c) => c.toUpperCase())}</p><h1>${titre}</h1><p>${sous}</p></div>
-    <div class="scene">${vid(ids[0], 'id="vheros"')}</div><span class="legende" id="lheros">${TOUT[ids[0]].nom}</span></section>
+    <div class="scene">${vid(vedettes(ids)[0], 'id="vheros"')}</div><span class="legende" id="lheros">${TOUT[vedettes(ids)[0]].nom}</span></section>
   <section class="zone" id="installer" ${invite ? "" : "hidden"}><div class="conseil"><b>Gardez l’appli sous la main</b>Elle s’ouvrira comme une vraie application, même sans réseau.<button class="gros" style="margin-top:14px" data-a="installer">Installer</button></div></section>
   ${cours ? `<section class="zone"><div class="conseil"><b>Séance en pause</b>Vous étiez à : ${cours.ou}. <button class="gros clair" style="margin-top:14px;background:#fff" data-a="oublier">Repartir de zéro</button></div></section>` : ""}
   <section class="zone"><h2>Cette semaine</h2><ul class="semaine">${[...Array(7)].map((_, i) => {
@@ -276,6 +276,11 @@ function accueil() {
     <button class="version" id="version">${I.maj}Version ${VERSION}</button></section>`;
 }
 const efforts = (id) => EXERCICES[id].cotes ? 2 : TEMPOS[tempo].n;
+const ENFONDU = ["ex5", "ex6"];
+const vedettes = (ids) => {
+  const l = ids.filter((id) => !ENFONDU.includes(id));
+  return l.length ? l : Object.keys(EXERCICES).filter((id) => !ENFONDU.includes(id));
+};
 const dose = (id) => {
   const e = EXERCICES[id];
   if (style === "sifflet") return `${efforts(id)} fois ${TEMPOS[tempo].w} secondes${e.cotes ? ", chaque jambe" : ""}`;
@@ -335,7 +340,7 @@ function rendu(haut = true) {
   pg.querySelectorAll("[data-vue]").forEach((v) => regard.observe(v));
 }
 function defile() {
-  const ids = prochaine().ids;
+  const ids = vedettes(prochaine().ids);
   let n = 0;
   minuterieHeros = setInterval(() => {
     const v = $("#vheros");
