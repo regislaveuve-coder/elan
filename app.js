@@ -1,7 +1,7 @@
 var _a, _b;
-import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, REPOS, JOURS } from "./donnees.js?v=0.9.24";
-import { MEDIAS, PROVISOIRES } from "./medias.js?v=0.9.24";
-const VERSION = "0.9.24";
+import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, REPOS, JOURS } from "./donnees.js?v=0.9.25";
+import { MEDIAS, PROVISOIRES } from "./medias.js?v=0.9.25";
+const VERSION = "0.9.25";
 const VITE = location.hostname === "localhost" ? +(new URLSearchParams(location.search).get("vite") || 1) : 1;
 const $ = (s, r = document) => r.querySelector(s);
 const TOUT = { ...EXERCICES, r1: { nom: "Respiration" } };
@@ -257,8 +257,8 @@ function accueil() {
   const ligne = (id, nom, detail, ouvrable = true) => `<li><button class="ligne ${ouvrable ? "" : "fixe"}" ${ouvrable ? `data-fiche="${id}"` : "disabled"}><span class="g"><span class="vignette"><img src="${image(id + "v")}" alt="" loading="lazy"></span><span><b>${nom}</b><span class="petit">${detail}</span></span>${I.suite}</span></button></li>`;
   return `
   <section class="heros"><div class="mots"><p class="date">${maj.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }).replace(/^./, (c) => c.toUpperCase())}</p><h1>${titre}</h1><p>${sous}</p></div>
-    <div class="scene">${vid(vedettes(ids)[0], 'id="vheros"')}</div><span class="legende" id="lheros">${TOUT[vedettes(ids)[0]].nom}</span></section>
-  <section class="zone" id="installer" ${invite ? "" : "hidden"}><div class="conseil"><b>Gardez l’appli sous la main</b>Elle s’ouvrira comme une vraie application, même sans réseau.<button class="gros" style="margin-top:14px" data-a="installer">Installer</button></div></section>
+    <div class="scene">${vid(vedettes(ids)[0], 'id="vheros"')}</div><span class="legende" id="lheros">${legende(vedettes(ids)[0])}</span></section>
+  <section class="zone" id="installer" ${invite ? "" : "hidden"}><div class="conseil fermable"><button class="croix" data-a="plustard" aria-label="Ne plus proposer">${I.fermer}</button><b>Gardez l’appli sous la main</b>Elle s’ouvrira même sans réseau.<button class="gros clair" data-a="installer">Installer</button></div></section>
   ${cours ? `<section class="zone"><div class="conseil"><b>Séance en pause</b>Vous étiez à : ${cours.ou}. <button class="gros clair" style="margin-top:14px;background:#fff" data-a="oublier">Repartir de zéro</button></div></section>` : ""}
   <section class="zone"><h2>Cette semaine</h2><ul class="semaine">${[...Array(7)].map((_, i) => {
     const d = plus(lundi, i), f = jourFait(d);
@@ -274,9 +274,9 @@ function accueil() {
     ${ids.map((id) => ligne(id, EXERCICES[id].nom, dose(id))).join("")}
     ${ligne("r1", "Respiration", "1 minute pour finir au calme", false)}</ul></section>
   <section class="zone"><h2>Mes 4 semaines</h2><div class="chiffres"><div><b>${total.s}</b>séance${total.s > 1 ? "s" : ""}</div><div><b>${total.m}</b>minute${total.m > 1 ? "s" : ""}</div><div><b>${total.r}</b>mouvement${total.r > 1 ? "s" : ""}</div></div>
-    <div class="grille" aria-hidden="true">${[...Array(28)].map((_, i) => {
+    <div class="grille" aria-hidden="true">${[..."LMMJVSD"].map((l) => `<b>${l}</b>`).join("")}${[...Array(28)].map((_, i) => {
     const d = plus(debut, i);
-    return `<i class="${jourFait(d) ? "fait" : jours[d.getDay()] ? "prevu" : ""} ${d > maj ? "futur" : ""}"></i>`;
+    return `<i class="${jourFait(d) ? "fait" : jours[d.getDay()] ? "prevu" : ""} ${d > maj ? "futur" : ""} ${cle(d) === cle(maj) ? "auj" : ""}"></i>`;
   }).join("")}</div></section>
   <section class="zone"><h2>Réglages</h2>
     <button class="reglage" data-a="son" data-son="ligne"></button>
@@ -296,11 +296,11 @@ const dose = (id) => {
   if (style === "sifflet") return `${efforts(id)} fois ${TEMPOS[tempo].w} secondes${e.cotes ? ", chaque jambe" : ""}`;
   return `${e.series} séries de ${repsDe(id)}${e.cotes ? ", chaque jambe" : ""}`;
 };
-const exos = () => `<div class="titre-page"><h1>Les exercices</h1><p class="petit">Touchez une image pour tout voir.</p></div>${affiches(false)}<div class="titre-page"><h2>Pour aller plus loin</h2><p class="petit">Au sol, quand vous êtes en forme. Deux fois par semaine au plus.</p></div>${affiches(true)}`;
+const exos = () => `<div class="titre-page"><h1>Les exercices</h1><p class="petit">Touchez un exercice pour voir la fiche.</p></div>${affiches(false)}<div class="titre-page"><h2>Pour aller plus loin</h2><p class="petit">Au sol, quand vous êtes en forme. Deux fois par semaine au plus.</p></div>${affiches(true)}`;
 function fiche(id) {
   const e = EXERCICES[id];
   return `<article class="fiche"><div class="scene">${vid(id)}</div><div class="corps">
-    <h1>${e.nom}</h1><div class="etiquettes"><span>${e.zone}</span><span>${dose(id)}</span><span>${e.poignees ? "Avec poignées" : "Sans poignées"}</span></div><p style="margin-top:14px">${e.bienfait}.</p></div>
+    <h1>${e.nom}</h1><p class="bienfait">${e.bienfait}.</p><div class="etiquettes"><span>${e.zone}</span><span>${dose(id)}</span><span>${e.poignees ? "Avec poignées" : "Sans poignées"}</span></div></div>
     <section class="zone"><h2>Installer l’élastique</h2>${e.poignees ? `<div class="photo"><img src="${image("poignee")}" alt="L’élastique passe dans la fente et traverse toute la poignée"></div>` : ""}<ol class="etapes">${e.montage.map((m) => `<li>${m}</li>`).join("")}</ol>${e.sans ? `<div class="conseil">${e.sans}</div>` : ""}</section>
     <section class="zone"><h2>Le mouvement</h2><ul class="etapes points">${e.geste.map((m) => `<li>${m}</li>`).join("")}</ul><div class="conseil"><b>Astuce</b>${e.astuce}</div></section>
     <section class="zone"><h2>La bonne posture</h2><div class="duo"><figure class="oui"><div class="cadre"><img src="${image(id + "b")}" alt=""><span class="marque">${I.ok}</span></div>${e.bon || "Dos droit, geste lent."}</figure><figure class="non"><div class="cadre"><img src="${image(id + "c")}" alt=""><span class="marque">${I.fermer}</span></div>${e.erreur}</figure></div></section></article>`;
@@ -384,6 +384,10 @@ function rendu(haut = true) {
   regard = new IntersectionObserver((l) => l.forEach(({ target: v, isIntersecting: oui }) => oui ? joue(v) : v.pause()), { threshold: 0.45 });
   pg.querySelectorAll("[data-vue]").forEach((v) => regard.observe(v));
 }
+const legende = (id) => {
+  const n = prochaine().n;
+  return (n ? quand(n).replace(/^./, (c) => c.toUpperCase()) + " : " : "") + TOUT[id].nom;
+};
 function defile() {
   const ids = vedettes(prochaine().ids);
   let n = 0;
@@ -397,7 +401,7 @@ function defile() {
       v.src = video(ids[n]);
       joue(v);
       const h = $("#lheros");
-      h.textContent = TOUT[ids[n]].nom;
+      h.textContent = legende(ids[n]);
       h.classList.remove("change");
       void h.offsetWidth;
       h.classList.add("change");
@@ -490,7 +494,7 @@ function ouvre(ids, { solo = false, i = 0, stats, st = style, tp = tempo } = {})
   while (c.e[i].t === "work" || c.e[i].t === "rest") i--;
   S = { ids, solo, st, tp, ...c, i, t: 0, pause: false, reps: 0, series: 0, exos: {}, debut: Date.now(), actif: 0, ...stats };
   const s = $("#seance");
-  s.innerHTML = `<div class="scene"><video id="vs" muted loop playsinline preload="auto" disablepictureinpicture></video><div id="gros"></div><span class="bientot" id="bientot" hidden>Vidéo bientôt</span></div>
+  s.innerHTML = `<div class="scene"><video id="vs" muted loop playsinline preload="auto" disablepictureinpicture></video><div id="gros"></div></div>
     <div class="hautbar"><button class="rond" data-s="quitter" aria-label="Arrêter la séance">${I.fermer}</button><div class="fil" aria-hidden="true">${"<i></i>".repeat(S.groupes)}</div><button class="rond" data-a="son" data-son="rond"></button></div>
     <div class="panneau" id="pan"></div>`;
   const cta = (_a2 = $("#dock .gros")) == null ? void 0 : _a2.getBoundingClientRect();
@@ -576,7 +580,6 @@ function etape() {
   if (x.t === "fin") return fin();
   const cote = x.c ? `, jambe ${x.c}` : "", demo = x.t === "verif" ? "r1" : x.id;
   source(v, demo);
-  $("#bientot").hidden = !PROVISOIRES.includes(demo);
   v.classList.toggle("miroir", x.c === "droite");
   v.playbackRate = x.t === "calme" ? 0.5 : 1;
   if (FIXE[x.t]) {
@@ -595,7 +598,7 @@ function etape() {
   const cadran = (sous) => `<button class="cadran" data-s="pause" aria-label="Pause ou reprise"><span id="mot">${x.t === "work" ? "Effort" : "Repos"}</span><b id="reste">${x.d}</b><span class="sous" id="ordre">${sous}</span></button>`;
   const cycles = () => `<div class="cycles" aria-hidden="true">${S.e.filter((y) => y.g === x.g && y.c === x.c && y.t !== "inst").map((y) => `<i class="${y.t}" style="flex:${y.d} 1 0%;--v:${S.e.indexOf(y) < S.i ? 1 : 0}" ${y === x ? 'id="part"' : ""}></i>`).join("")}</div>`;
   const P = {
-    inst: () => `<div class="rang"><div><span id="mot">${x.change ? "Changez" : "Installez"}</span><h2>${ex.nom}${x.c ? `<br><small>Jambe ${x.c}</small>` : ""}</h2></div><b id="reste">${x.d}</b></div><ol class="etapes">${(x.change ? ex.montage.slice(1) : ex.montage).map((m) => `<li>${m}</li>`).join("")}</ol><div class="commandes"><button data-s="plus">+ 15 s</button><button class="pause" data-s="pause" aria-label="Pause">${I.pause}</button><button data-s="vite">C’est prêt</button></div>`,
+    inst: () => `<div class="rang"><div><span id="mot">${x.change ? "Changez de jambe" : "Installez-vous"}</span><h2>${ex.nom}${x.c ? `<br><small>Jambe ${x.c}</small>` : ""}</h2></div><b id="reste">${x.d}</b></div><ol class="etapes">${(x.change ? ex.montage.slice(1) : ex.montage).map((m) => `<li>${m}</li>`).join("")}</ol><div class="commandes"><button data-s="plus">+ 15 s</button><button class="pause" data-s="pause" aria-label="Pause">${I.pause}</button><button data-s="vite">Je suis prêt</button></div>`,
     work: () => `${cadran(`${x.s} sur ${x.tours}`)}${cycles()}<p class="tour">${ex.nom}${cote}<span id="total"></span></p>${cmd("Passer", "Montage")}`,
     rest: () => `${cadran(`Ensuite : effort ${x.s + 1} sur ${x.tours}`)}${cycles()}<p class="tour">${ex.nom}${cote}<span id="total"></span></p>${cmd("Passer", "+ 15 s")}`,
     verif: () => `<h2>On vérifie, puis on y va</h2><ul class="liste-check">${["Chaise stable, sans roulettes, contre un mur", "Chaussures fermées aux pieds", "Un verre d’eau à portée de main", "Élastique en bon état, sans fissure"].map((l) => `<li>${I.ok}<span>${l}</span></li>`).join("")}</ul><div class="pile"><button class="gros" data-s="suite">Je suis prêt</button></div>`,
@@ -603,7 +606,7 @@ function etape() {
     montage: () => `<p class="petit">${ex.zone}</p><h2>${ex.nom}</h2>${ex.poignees ? `<button class="mini" data-s="zoom"><span class="g"><img src="${image("poignee")}" alt=""><span><b>${ex.montage[0]}</b><br><span class="petit">Toucher pour agrandir</span></span></span></button>` : `<p style="margin-top:12px"><b>${ex.montage[0]}</b></p>`}<ol class="etapes" style="margin-top:14px">${ex.montage.slice(1).map((m) => `<li>${m}</li>`).join("")}</ol><div class="pile"><div class="cote un"><button class="gros clair" data-s="saute">Passer</button><button class="gros" data-s="suite">Je suis prêt</button></div></div>`,
     pret: () => `<p class="petit">Série ${x.s} sur ${ex.series}${cote}</p><h2>${ex.nom}</h2><p style="margin:8px 0 16px">${ex.geste[0]}</p>${cmd("Passer", "Montage")}`,
     serie: () => `<div class="rang"><div><p class="petit" style="margin-bottom:8px">Série ${x.s} sur ${ex.series}${x.c ? `<br>Jambe ${x.c}` : ""}</p><div class="compte" id="compte" aria-live="off">1<small> / ${repsDe(x.id)}</small></div></div><div class="ordre" id="ordre"></div></div><div class="elastique" aria-hidden="true"><i id="bande"></i></div>${cmd("Passer", "Montage")}`,
-    change: () => `<div class="rang"><div><p class="petit">On change de jambe</p><h2>Placez l’élastique, jambe ${x.c}</h2></div>${anneau}</div><p style="margin-top:8px">${ex.montage[1]}</p><div class="pile"><div class="cote"><button class="gros clair" data-s="plus">+ 15 s</button><button class="gros" data-s="suite">C’est prêt</button></div></div>`,
+    change: () => `<div class="rang"><div><p class="petit">On change de jambe</p><h2>Placez l’élastique, jambe ${x.c}</h2></div>${anneau}</div><p style="margin-top:8px">${ex.montage[1]}</p><div class="pile"><div class="cote"><button class="gros clair" data-s="plus">+ 15 s</button><button class="gros" data-s="suite">Je suis prêt</button></div></div>`,
     repos: () => `<div class="rang"><div><p class="petit">Série ${x.s} terminée</p><h2>Repos</h2><p>Respirez, relâchez les épaules.</p></div>${anneau}</div><p style="margin-top:14px;font-weight:600">C’était comment ?</p><div class="ressenti">${[["dur", "Trop dur"], ["bien", "Bien"], ["facile", "Facile"]].map(([k, t]) => `<button class="puce" data-r="${k}" aria-pressed="false">${t}</button>`).join("")}</div><div class="pile" style="margin-top:14px"><div class="cote"><button class="gros clair" data-s="plus">+ 15 s</button><button class="gros" data-s="suite">Reprendre</button></div></div>`,
     calme: () => `<div class="rang"><div><p class="petit">Pour finir</p><h2 id="ordre"></h2></div>${anneau}</div><p style="margin:8px 0 16px">Respirez lentement. Buvez un verre d’eau après.</p>${cmd("Passer", "+ 15 s")}`
   };
@@ -957,6 +960,11 @@ document.addEventListener("click", (e) => {
       rendu(false);
     },
     securite: () => feuille(`<h2>Règles de sécurité</h2><ul class="liste-check">${["Chaise stable, sans roulettes, contre un mur.", "Chaussures fermées, jamais pieds nus avec l’élastique.", "Élastique sans fissure. Au moindre doute, prenez le deuxième.", "Gestes lents. On souffle pendant l’effort.", "Une douleur, un vertige : on arrête tout de suite.", "Un souci de santé ou une opération récente : demandez d’abord à votre médecin."].map((l) => `<li>${I.ok}<span>${l}</span></li>`).join("")}</ul><div class="pile"><button class="gros" data-a="ok">Compris</button></div>`, {}),
+    plustard() {
+      invite = null;
+      memo.ecrire("sansInstaller", 1);
+      $("#installer").hidden = true;
+    },
     async installer() {
       var _a3;
       if (!invite) return;
@@ -1009,6 +1017,7 @@ let invite = null, etatHors = "En attente", reg = null, attente = null;
 addEventListener("beforeinstallprompt", (e) => {
   var _a2;
   e.preventDefault();
+  if (memo.lire("sansInstaller", 0)) return;
   invite = e;
   (_a2 = $("#installer")) == null ? void 0 : _a2.removeAttribute("hidden");
 });
