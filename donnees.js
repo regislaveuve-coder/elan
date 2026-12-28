@@ -135,6 +135,59 @@ export const EXERCICES = {
     ],
     erreur: "Buste penché en avant, tête basse, visage crispé.",
     astuce: "Les pieds ne bougent pas, seuls les genoux s’ouvrent."
+  },
+  // Pour aller plus loin : au sol. bas = on descend d'abord (3 s), puis on pousse (2 s).
+  ex7: {
+    nom: "Pompes avec élastique",
+    zone: "Poitrine, bras et gainage",
+    bienfait: "Pour garder de la force dans le haut du corps",
+    series: 2,
+    reps: 5,
+    poignees: false,
+    plus: true,
+    bas: true,
+    effort: "Poussez",
+    retour: "Descendez",
+    montage: [
+      "Pas de poignées pour cet exercice.",
+      "À genoux, passez l’élastique dans votre dos, à plat sur les omoplates.",
+      "Glissez une main dans chaque bout de la boucle, puis posez les mains au sol, sous les épaules.",
+      "L’élastique est coincé sous vos paumes. Tendez les jambes, sur la pointe des pieds."
+    ],
+    geste: [
+      "Corps droit des épaules aux talons, ventre serré.",
+      "Descendez lentement, coudes pas trop écartés.",
+      "Poussez en soufflant, sans bloquer les coudes."
+    ],
+    bon: "Corps droit, ventre serré.",
+    erreur: "Bassin qui tombe, dos creusé, tête basse.",
+    astuce: "L’élastique reste sur les omoplates, jamais sur le cou. Trop dur ? Finissez la série sur les genoux."
+  },
+  ex8: {
+    nom: "Pompes sur les genoux",
+    zone: "Poitrine et bras",
+    bienfait: "Pour apprendre le geste ou finir une série",
+    series: 2,
+    reps: 8,
+    poignees: false,
+    plus: true,
+    bas: true,
+    effort: "Poussez",
+    retour: "Descendez",
+    montage: [
+      "Pas de poignées pour cet exercice.",
+      "À genoux, passez l’élastique dans votre dos, à plat sur les omoplates.",
+      "Glissez une main dans chaque bout de la boucle, puis posez les mains au sol, sous les épaules.",
+      "L’élastique est coincé sous vos paumes. Avancez les mains, le corps droit jusqu’aux genoux."
+    ],
+    geste: [
+      "Corps droit des épaules aux genoux, ventre serré.",
+      "Descendez lentement, la poitrine vers le sol.",
+      "Poussez en soufflant, sans bloquer les coudes."
+    ],
+    bon: "Corps droit jusqu’aux genoux.",
+    erreur: "Fesses en l’air, dos rond, tête basse.",
+    astuce: "Mettez un tapis ou une serviette pliée sous les genoux."
   }
 };
 export const ECHAUFFEMENT = [

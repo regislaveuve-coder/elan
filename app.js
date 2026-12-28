@@ -1,7 +1,7 @@
-var _a;
-import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, REPOS, JOURS } from "./donnees.js?v=0.9.23";
-import { MEDIAS, PROVISOIRES } from "./medias.js?v=0.9.23";
-const VERSION = "0.9.23";
+var _a, _b;
+import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, REPOS, JOURS } from "./donnees.js?v=0.9.24";
+import { MEDIAS, PROVISOIRES } from "./medias.js?v=0.9.24";
+const VERSION = "0.9.24";
 const VITE = location.hostname === "localhost" ? +(new URLSearchParams(location.search).get("vite") || 1) : 1;
 const $ = (s, r = document) => r.querySelector(s);
 const TOUT = { ...EXERCICES, r1: { nom: "Respiration" } };
@@ -28,6 +28,13 @@ const memo = {
 };
 let programme = memo.lire("programme", "complet");
 if (!PROGRAMMES[programme]) programme = "complet";
+let pompes = memo.lire("pompes", "");
+if (!((_a = EXERCICES[pompes]) == null ? void 0 : _a.plus)) pompes = "";
+const joursDe = () => {
+  const o = {};
+  for (const [j, l] of Object.entries(PROGRAMMES[programme].jours)) o[j] = pompes ? l.map((id) => id === "ex2" ? pompes : id) : l;
+  return o;
+};
 let style = memo.lire("style", "guide") === "sifflet" ? "sifflet" : "guide";
 let tempo = memo.lire("tempo", "doux");
 if (!TEMPOS[tempo]) tempo = "doux";
@@ -38,7 +45,7 @@ const cle = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0
 const plus = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const jourFait = (d) => histo.some((h) => h.jour === cle(d) && h.complet);
 function prochaine(depuis = /* @__PURE__ */ new Date(), inclus = true) {
-  const jours = PROGRAMMES[programme].jours;
+  const jours = joursDe();
   const fatigue = (d) => programme === "complet" && jourFait(plus(d, -1));
   for (let n = inclus ? 0 : 1; n < 15; n++) {
     const d = plus(depuis, n);
@@ -101,11 +108,11 @@ function feuille(html, actions) {
     (_a3 = avant == null ? void 0 : avant.focus) == null ? void 0 : _a3.call(avant, { preventScroll: true });
   };
   v.onclick = (e) => {
-    var _a3, _b, _c;
+    var _a3, _b2, _c;
     const a = (_a3 = e.target.closest("[data-a]")) == null ? void 0 : _a3.dataset.a;
     if (a) {
       ferme2();
-      (_b = actions[a]) == null ? void 0 : _b.call(actions);
+      (_b2 = actions[a]) == null ? void 0 : _b2.call(actions);
     } else if (e.target === v) {
       ferme2();
       (_c = actions.fermer) == null ? void 0 : _c.call(actions);
@@ -241,7 +248,7 @@ async function garde(oui) {
 let vue = { p: "accueil" }, minuterieHeros;
 const enSeance = () => !$("#seance").hidden;
 function accueil() {
-  const maj = /* @__PURE__ */ new Date(), pr = prochaine(maj), auj = (pr == null ? void 0 : pr.n) === 0, fini = jourFait(maj), jours = PROGRAMMES[programme].jours, ids = style === "sifflet" ? pr.ids.slice(0, TEMPOS[tempo].max) : pr.ids;
+  const maj = /* @__PURE__ */ new Date(), pr = prochaine(maj), auj = (pr == null ? void 0 : pr.n) === 0, fini = jourFait(maj), jours = joursDe(), ids = style === "sifflet" ? pr.ids.slice(0, TEMPOS[tempo].max) : pr.ids;
   const lundi = plus(maj, -((maj.getDay() + 6) % 7));
   const titre = auj ? programme === "complet" ? "Séance complète" : "Séance courte" : fini ? "Bravo, c’est fait" : "Repos aujourd’hui";
   const sous = auj ? `${ids.length} exercices, environ ${minutes(ids)} minutes` : `Prochaine séance ${quand(pr.n)}`;
@@ -258,6 +265,7 @@ function accueil() {
     return `<li class="${f ? "fait" : jours[d.getDay()] ? "prevu" : ""} ${cle(d) === cle(maj) ? "jour" : ""}" aria-label="${JOURS[d.getDay()]}${f ? ", fait" : jours[d.getDay()] ? ", séance prévue" : ""}"><span>${JOURS[d.getDay()].slice(0, 3)}</span><i>${f ? I.ok : d.getDate()}</i></li>`;
   }).join("")}</ul></section>
   <section class="zone"><h2>Mon rythme</h2><div class="choix">${Object.entries(PROGRAMMES).map(([k, p]) => `<button data-prog="${k}" aria-pressed="${k === programme}"><b>${p.nom}</b><span>${p.resume}</span></button>`).join("")}</div></section>
+  <section class="zone"><h2>Ajouter des pompes</h2><div class="choix trois">${[["", "Aucune", "Séance assise"], ["ex7", "Pompes", "Sur les pieds"], ["ex8", "Pompes", "Sur les genoux"]].map(([k, n, t]) => `<button data-pompes="${k}" aria-pressed="${k === pompes}"><b>${n}</b><span>${t}</span></button>`).join("")}</div><p class="petit" style="margin-top:12px">Avec l’élastique, au sol. Elles remplacent la poussée avant dans vos séances.</p></section>
   <section class="zone"><h2>Ma façon de faire</h2><div class="choix">${[["guide", "Guidée", "On compte les mouvements"], ["sifflet", "Au sifflet", "Effort et repos chronométrés"]].map(([k, n, t]) => `<button data-style="${k}" aria-pressed="${k === style}"><b>${n}</b><span>${t}</span></button>`).join("")}</div>
     ${style === "sifflet" ? `<div class="choix trois">${Object.entries(TEMPOS).map(([k, t]) => `<button data-tempo="${k}" aria-pressed="${k === tempo}"><b>${t.nom}</b><span class="temps" aria-label="${t.w} secondes d’effort, ${t.r} secondes de repos"><i class="e" style="flex:${t.w}">${t.w}</i><i style="flex:${t.r}">${t.r}</i></span></button>`).join("")}</div>
     <p class="petit" style="margin-top:12px">${TEMPOS[tempo].n} efforts par exercice. ${tempo === "tabata" ? "Repos très court : à garder pour les jours de forme. Le geste reste lent." : "Secondes d’effort en orange, de repos en bleu."}</p>` : ""}</section>
@@ -276,36 +284,42 @@ function accueil() {
     <div class="reglage"><span>Vidéos sans connexion</span><span id="hors">${etatHors}</span></div>
     <button class="version" id="version">${I.maj}Version ${VERSION}</button></section>`;
 }
-const efforts = (id, tp = tempo) => EXERCICES[id].cotes ? Math.max(2, Math.round(TEMPOS[tp].n / 2)) : TEMPOS[tp].n;
+const efforts = (id, tp = tempo) => EXERCICES[id].cotes || EXERCICES[id].plus ? Math.max(2, Math.round(TEMPOS[tp].n / 2)) : TEMPOS[tp].n;
 const vedettes = (ids) => {
   const pret = (id) => !PROVISOIRES.includes(id), l = ids.filter(pret);
   return l.length ? l : Object.keys(EXERCICES).filter(pret);
 };
+const affiches = (plus2) => `<div class="galerie">${Object.entries(EXERCICES).filter(([, e]) => !e.plus === !plus2).map(([id, e]) => `
+  <button class="affiche ${e.plus ? "sol" : ""}" data-fiche="${id}"><img src="${image(id + "a")}" alt=""><video data-vue src="${video(id)}" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>${bientot(id)}<span class="bas"><b>${e.nom}</b><span>${e.zone}</span><em>${style === "sifflet" ? `${efforts(id)} × ${TEMPOS[tempo].w} s` : `${e.series} × ${repsDe(id)}`}</em></span></button>`).join("")}</div>`;
 const dose = (id) => {
   const e = EXERCICES[id];
   if (style === "sifflet") return `${efforts(id)} fois ${TEMPOS[tempo].w} secondes${e.cotes ? ", chaque jambe" : ""}`;
   return `${e.series} séries de ${repsDe(id)}${e.cotes ? ", chaque jambe" : ""}`;
 };
-const exos = () => `<div class="titre-page"><h1>Les exercices</h1><p class="petit">Touchez une image pour tout voir.</p></div><div class="galerie">${Object.entries(EXERCICES).map(([id, e]) => `
-  <button class="affiche" data-fiche="${id}"><img src="${image(id + "a")}" alt=""><video data-vue src="${video(id)}" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>${bientot(id)}<span class="bas"><b>${e.nom}</b><span>${e.zone}</span><em>${style === "sifflet" ? `${efforts(id)} × ${TEMPOS[tempo].w} s` : `${e.series} × ${repsDe(id)}`}</em></span></button>`).join("")}</div>`;
+const exos = () => `<div class="titre-page"><h1>Les exercices</h1><p class="petit">Touchez une image pour tout voir.</p></div>${affiches(false)}<div class="titre-page"><h2>Pour aller plus loin</h2><p class="petit">Au sol, quand vous êtes en forme. Deux fois par semaine au plus.</p></div>${affiches(true)}`;
 function fiche(id) {
   const e = EXERCICES[id];
   return `<article class="fiche"><div class="scene">${vid(id)}</div><div class="corps">
     <h1>${e.nom}</h1><div class="etiquettes"><span>${e.zone}</span><span>${dose(id)}</span><span>${e.poignees ? "Avec poignées" : "Sans poignées"}</span></div><p style="margin-top:14px">${e.bienfait}.</p></div>
     <section class="zone"><h2>Installer l’élastique</h2>${e.poignees ? `<div class="photo"><img src="${image("poignee")}" alt="L’élastique passe dans la fente et traverse toute la poignée"></div>` : ""}<ol class="etapes">${e.montage.map((m) => `<li>${m}</li>`).join("")}</ol>${e.sans ? `<div class="conseil">${e.sans}</div>` : ""}</section>
     <section class="zone"><h2>Le mouvement</h2><ul class="etapes points">${e.geste.map((m) => `<li>${m}</li>`).join("")}</ul><div class="conseil"><b>Astuce</b>${e.astuce}</div></section>
-    <section class="zone"><h2>La bonne posture</h2><div class="duo"><figure class="oui"><div class="cadre"><img src="${image(id + "b")}" alt=""><span class="marque">${I.ok}</span></div>Dos droit, geste lent.</figure><figure class="non"><div class="cadre"><img src="${image(id + "c")}" alt=""><span class="marque">${I.fermer}</span></div>${e.erreur}</figure></div></section></article>`;
+    <section class="zone"><h2>La bonne posture</h2><div class="duo"><figure class="oui"><div class="cadre"><img src="${image(id + "b")}" alt=""><span class="marque">${I.ok}</span></div>${e.bon || "Dos droit, geste lent."}</figure><figure class="non"><div class="cadre"><img src="${image(id + "c")}" alt=""><span class="marque">${I.fermer}</span></div>${e.erreur}</figure></div></section></article>`;
 }
 function dock() {
-  const d = $("#dock");
+  const d = $("#dock"), cours = seanceEnCours(), avant = d.dataset.p;
   d.className = "";
+  d.dataset.p = vue.p;
   if (vue.p === "fiche") {
     d.classList.add("seul");
-    d.innerHTML = `<button class="gros" data-a="solo">${I.jouer}Faire cet exercice</button>`;
+    d.innerHTML = `<button class="gros vif" data-a="solo">${I.jouer}Faire cet exercice</button>`;
     return;
   }
-  const o = (p, t, i) => `<button class="onglet" data-p="${p}" ${vue.p === p ? 'aria-current="page"' : ""}>${i}${t}</button>`;
-  d.innerHTML = o("accueil", "Accueil", I.maison) + `<button class="gros" data-a="${seanceEnCours() ? "reprendre" : "commencer"}">${I.jouer}${seanceEnCours() ? "Reprendre" : "Commencer"}</button>` + o("exos", "Exercices", I.liste);
+  if (!$(".pastille", d)) d.innerHTML = `<i class="pastille" aria-hidden="true"></i><button class="onglet" data-p="accueil">${I.maison}Accueil</button><button class="gros vif"></button><button class="onglet" data-p="exos">${I.liste}Exercices</button>`;
+  else if (avant !== vue.p) d.classList.add("glisse");
+  d.querySelectorAll(".onglet").forEach((b) => b.dataset.p === vue.p ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  const g = $(".gros", d);
+  g.dataset.a = cours ? "reprendre" : "commencer";
+  g.innerHTML = I.jouer + (cours ? "Reprendre" : "Commencer");
 }
 document.addEventListener("error", (e) => {
   const v = e.target;
@@ -321,6 +335,34 @@ document.addEventListener("error", (e) => {
 document.addEventListener("playing", (e) => {
   e.target.essais = 0;
 }, true);
+const calme = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
+let entrees;
+function compteur(b) {
+  const n = +b.textContent;
+  if (!n) return;
+  const t0 = performance.now();
+  const f = (t) => {
+    const k = Math.min(1, Math.max(0, (t - t0) / 900));
+    b.textContent = Math.round(n * (1 - (1 - k) ** 3));
+    if (k < 1 && b.isConnected) requestAnimationFrame(f);
+  };
+  requestAnimationFrame(f);
+}
+function anime(pg) {
+  entrees == null ? void 0 : entrees.disconnect();
+  if (calme()) return;
+  entrees = new IntersectionObserver((l2) => l2.forEach(({ target: e, isIntersecting: oui }) => {
+    if (!oui) return;
+    entrees.unobserve(e);
+    e.classList.add("arrive");
+    e.querySelectorAll(".chiffres b").forEach(compteur);
+  }), { rootMargin: "0px 0px -7% 0px" });
+  const l = [...pg.querySelectorAll(".zone>h2,.zone>div,.zone>p,.zone li,.semaine,.affiche,.reglage")].filter((e) => !e.closest(".semaine") || e.matches(".semaine")).filter((e) => e.getBoundingClientRect().top > innerHeight * 0.93);
+  l.forEach((e) => {
+    e.classList.add("attend");
+    entrees.observe(e);
+  });
+}
 let regard;
 function rendu(haut = true) {
   clearInterval(minuterieHeros);
@@ -334,6 +376,9 @@ function rendu(haut = true) {
   majSon();
   if (haut) scrollTo(0, vue.y || 0);
   entete();
+  pg.classList.toggle("entree", haut && !vue.y);
+  if (haut) anime(pg);
+  else entrees == null ? void 0 : entrees.disconnect();
   pg.querySelectorAll("video[autoplay]").forEach(joue);
   if (vue.p === "accueil") defile();
   regard = new IntersectionObserver((l) => l.forEach(({ target: v, isIntersecting: oui }) => oui ? joue(v) : v.pause()), { threshold: 0.45 });
@@ -351,7 +396,11 @@ function defile() {
       v.poster = image(ids[n] + "a");
       v.src = video(ids[n]);
       joue(v);
-      $("#lheros").textContent = TOUT[ids[n]].nom;
+      const h = $("#lheros");
+      h.textContent = TOUT[ids[n]].nom;
+      h.classList.remove("change");
+      void h.offsetWidth;
+      h.classList.add("change");
       v.style.opacity = 1;
     }, 350);
   }, 1e4);
@@ -362,25 +411,29 @@ function va(nv, { pousse = true, source: source2 } = {}) {
     history.replaceState({ ...vue }, "");
     history.pushState({ ...nv }, "");
   }
-  const anime = document.startViewTransition && !matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const fluide = document.startViewTransition && !calme(), sens = vue.p === "fiche" || nv.p === "fiche" ? "" : nv.p === "exos" ? "droite" : "gauche";
   const fait = () => {
     vue = nv;
     rendu();
     const s = $(".fiche .scene");
     if (source2 && s) s.style.viewTransitionName = "photo";
   };
-  if (!anime) return fait();
+  if (!fluide) return fait();
+  document.documentElement.dataset.sens = sens;
   if (source2) source2.style.viewTransitionName = "photo";
   const t = document.startViewTransition(() => {
     if (source2) source2.style.viewTransitionName = "";
     fait();
   });
   t.finished.finally(() => {
+    document.documentElement.dataset.sens = "";
     const s = $(".fiche .scene");
     if (s) s.style.viewTransitionName = "";
   });
 }
 function entete() {
+  const f = $("#page .scene");
+  if (f && scrollY < 900 && !calme()) f.style.setProperty("--y", `${(scrollY * 0.22).toFixed(1)}px`);
   const h = vue.p === "fiche" ? 260 : 90;
   $("#tete").style.setProperty("--p", Math.min(1, Math.max(0, (scrollY - 14) / h)).toFixed(3));
 }
@@ -430,6 +483,7 @@ function seanceEnCours() {
   return c && Date.now() - c.quand < 3 * 36e5 && c.i > 0 ? c : null;
 }
 function ouvre(ids, { solo = false, i = 0, stats, st = style, tp = tempo } = {}) {
+  var _a2;
   reveilleSon();
   const c = construit(ids, solo, st, tp);
   if (i >= c.e.length) i = 0;
@@ -439,8 +493,13 @@ function ouvre(ids, { solo = false, i = 0, stats, st = style, tp = tempo } = {})
   s.innerHTML = `<div class="scene"><video id="vs" muted loop playsinline preload="auto" disablepictureinpicture></video><div id="gros"></div><span class="bientot" id="bientot" hidden>Vidéo bientôt</span></div>
     <div class="hautbar"><button class="rond" data-s="quitter" aria-label="Arrêter la séance">${I.fermer}</button><div class="fil" aria-hidden="true">${"<i></i>".repeat(S.groupes)}</div><button class="rond" data-a="son" data-son="rond"></button></div>
     <div class="panneau" id="pan"></div>`;
+  const cta = (_a2 = $("#dock .gros")) == null ? void 0 : _a2.getBoundingClientRect();
   s.hidden = false;
   $("#dock").classList.add("cache");
+  if (cta && !calme()) {
+    const c2 = `${cta.left + cta.width / 2}px ${cta.top + cta.height / 2}px`;
+    s.animate([{ clipPath: `circle(34px at ${c2})` }, { clipPath: `circle(${Math.hypot(innerWidth, innerHeight)}px at ${c2})` }], { duration: 620, easing: "cubic-bezier(.5,0,.2,1)" });
+  }
   document.documentElement.style.overflow = "hidden";
   $("#page").inert = $("#tete").inert = $("#dock").inert = true;
   $("#page").querySelectorAll("video").forEach((v) => {
@@ -500,7 +559,7 @@ function source(v, id) {
   }
 }
 function etape() {
-  var _a2, _b;
+  var _a2, _b2;
   const x = E(), v = $("#vs"), pan = $("#pan"), ex = EXERCICES[x.id];
   S.pause = false;
   S.relance = 0;
@@ -576,7 +635,7 @@ function etape() {
     else dis(dit);
   }
   S.stop = false;
-  (_b = $(".gros:not(.clair),.pause", pan)) == null ? void 0 : _b.focus({ preventScroll: true });
+  (_b2 = $(".gros:not(.clair),.pause", pan)) == null ? void 0 : _b2.focus({ preventScroll: true });
 }
 const CHRONO = { inst: 1, work: 1, rest: 1 }, FIXE = { pret: 1, rest: 1 };
 const part = (x) => {
@@ -706,7 +765,7 @@ function serie(x, v) {
     if (ecart > 0.35 && ecart < 4.65) v.currentTime = r;
     if (v.paused) joue(v);
   }
-  const effort = r < 2, f = effort ? r / 2 : 1 - (r - 2) / 3;
+  const effort = ex.bas ? r >= 3 : r < 2, f = ex.bas ? effort ? (r - 3) / 2 : 1 - r / 3 : effort ? r / 2 : 1 - (r - 2) / 3;
   $("#bande").style.setProperty("--e", (f * f * (3 - 2 * f)).toFixed(3));
   if (S.phase !== effort) {
     S.phase = effort;
@@ -781,10 +840,10 @@ function fin() {
     memo.ecrire("histo", histo);
   }
   const pr = prochaine(/* @__PURE__ */ new Date(), !complet);
-  $("#seance").insertAdjacentHTML("beforeend", `<div class="final" role="dialog" aria-label="Séance terminée"><svg class="boucle" viewBox="0 0 320 170" aria-hidden="true"><path pathLength="1" d="M160 85C120 20 30 15 25 85s95 65 135 0 130-70 135 0-95 65-135 0"/><path class="coche" pathLength="1" d="M124 86l26 27 48-54"/></svg>
+  $("#seance").insertAdjacentHTML("beforeend", `<div class="final" role="dialog" aria-label="Séance terminée">${S.series ? `<div class="fete" aria-hidden="true">${[...Array(22)].map((_, k) => `<i style="--x:${k * 37 % 100}vw;--t:${k * 53 % 360}deg;--d:${k * 29 % 90 / 100}s"></i>`).join("")}</div>` : ""}<svg class="boucle" viewBox="0 0 320 170" aria-hidden="true"><path pathLength="1" d="M160 85C120 20 30 15 25 85s95 65 135 0 130-70 135 0-95 65-135 0"/>${S.series ? '<path class="coche" pathLength="1" d="M124 86l26 27 48-54"/>' : ""}</svg>
     <div><h1>${S.series ? "Bravo !" : "À bientôt"}</h1><p style="margin-top:8px">${complet ? "Séance terminée. " : S.series ? "C’est toujours ça de fait. " : ""}${S.solo ? "" : `Rendez-vous ${quand(pr.n)}.`}</p></div>
-    <div class="chiffres"><div><b>${min}</b>minute${min > 1 ? "s" : ""}</div><div><b>${S.series}</b>${S.st === "sifflet" ? "tour" : "série"}${S.series > 1 ? "s" : ""}</div>${S.st === "sifflet" ? `<div><b>${Math.floor((S.effort || 0) / 60)}:${String((S.effort || 0) % 60).padStart(2, "0")}</b>d’effort</div>` : `<div><b>${S.reps}</b>mouvement${S.reps > 1 ? "s" : ""}</div>`}</div>
-    <p>Pensez à boire un verre d’eau.</p><button class="gros" data-s="terminer">Terminer</button></div>`);
+    ${!S.series ? "" : `<div class="chiffres"><div><b>${min}</b>minute${min > 1 ? "s" : ""}</div><div><b>${S.series}</b>${S.st === "sifflet" ? "tour" : "série"}${S.series > 1 ? "s" : ""}</div>${S.st === "sifflet" ? `<div><b>${Math.floor((S.effort || 0) / 60)}:${String((S.effort || 0) % 60).padStart(2, "0")}</b>d’effort</div>` : `<div><b>${S.reps}</b>mouvement${S.reps > 1 ? "s" : ""}</div>`}</div>`}
+    ${S.series ? "<p>Pensez à boire un verre d’eau.</p>" : ""}<button class="gros" data-s="terminer">Terminer</button></div>`);
   $(".final .gros").focus({ preventScroll: true });
   const apres = S.stop ? 2 : 0;
   [523, 659, 784, 1047].forEach((f, k) => bip(f, f, 0.4, 0.13, apres + k * 0.14));
@@ -792,7 +851,7 @@ function fin() {
 }
 let sortie = false;
 $("#seance").addEventListener("click", (e) => {
-  var _a2, _b, _c, _d;
+  var _a2, _b2, _c, _d;
   const b = e.target.closest("[data-s],[data-r]");
   if (!b || !S) return;
   reveilleSon();
@@ -800,7 +859,7 @@ $("#seance").addEventListener("click", (e) => {
   if (b.dataset.r) {
     b.parentNode.querySelectorAll("button").forEach((p) => p.setAttribute("aria-pressed", p === b));
     const base = (_a2 = S.ajustAvant) != null ? _a2 : S.ajustAvant = {}, k = x.id;
-    (_b = base[k]) != null ? _b : base[k] = ajust[k] || 0;
+    (_b2 = base[k]) != null ? _b2 : base[k] = ajust[k] || 0;
     ajust[k] = Math.max(-4, Math.min(4, base[k] + { dur: -2, bien: 0, facile: 2 }[b.dataset.r]));
     memo.ecrire("ajust", ajust);
     return info({ dur: `On passe à ${repsDe(k)}. Laissez plus de mou.`, bien: "Parfait, on garde ce rythme.", facile: `On passe à ${repsDe(k)} mouvements.` }[b.dataset.r]);
@@ -844,7 +903,7 @@ $("#seance").addEventListener("click", (e) => {
   })[b.dataset.s]) == null ? void 0 : _d.call(_c);
 });
 document.addEventListener("click", (e) => {
-  var _a2, _b, _c;
+  var _a2, _b2, _c;
   const b = e.target.closest("button");
   if (!b || b.closest("#voile")) return;
   if (b.dataset.fiche) return va({ p: "fiche", id: b.dataset.fiche }, { source: b.matches(".affiche") ? b : $(".vignette", b) });
@@ -861,6 +920,14 @@ document.addEventListener("click", (e) => {
     $(`[data-prog=${programme}]`).focus({ preventScroll: true });
     return;
   }
+  if ("pompes" in b.dataset) {
+    memo.ecrire("pompes", pompes = b.dataset.pompes);
+    const y = scrollY;
+    rendu(false);
+    scrollTo(0, y);
+    $(`[data-pompes="${pompes}"]`).focus({ preventScroll: true });
+    return;
+  }
   if (b.dataset.style || b.dataset.tempo) {
     if (b.dataset.style) memo.ecrire("style", style = b.dataset.style);
     else memo.ecrire("tempo", tempo = b.dataset.tempo);
@@ -873,7 +940,7 @@ document.addEventListener("click", (e) => {
   if (b.id === "version") return verifie(true);
   if (b.id === "retour") return history.back();
   if (b.id === "son") return changeSon();
-  (_c = (_b = {
+  (_c = (_b2 = {
     son: changeSon,
     solo: () => ouvre([vue.id], { solo: true }),
     commencer() {
@@ -898,10 +965,10 @@ document.addEventListener("click", (e) => {
       invite = null;
       (_a3 = $("#installer")) == null ? void 0 : _a3.setAttribute("hidden", "");
     }
-  })[b.dataset.a]) == null ? void 0 : _c.call(_b);
+  })[b.dataset.a]) == null ? void 0 : _c.call(_b2);
 });
 addEventListener("popstate", (e) => {
-  var _a2, _b, _c;
+  var _a2, _b2, _c;
   if (!$("#voile").hidden && !sortie) {
     history.pushState(enSeance() ? { seance: 1 } : { ...vue }, "");
     return $("#voile").click();
@@ -914,7 +981,7 @@ addEventListener("popstate", (e) => {
     history.pushState({ seance: 1 }, "");
     return quitter();
   }
-  if ((_b = e.state) == null ? void 0 : _b.seance) return history.back();
+  if ((_b2 = e.state) == null ? void 0 : _b2.seance) return history.back();
   const n = ((_c = e.state) == null ? void 0 : _c.p) ? e.state : { p: "accueil" };
   if (n.p !== vue.p || n.id !== vue.id) va(n, { pousse: false });
 });
@@ -957,7 +1024,7 @@ const hors = (t) => {
   if (h) h.textContent = t;
 };
 async function gardeVideos() {
-  var _a2, _b;
+  var _a2, _b2;
   if (!("caches" in window)) return hors("Non disponible");
   const c = await caches.open("elan-medias"), l = Object.values(MEDIAS);
   let n = 0, rate = 0;
@@ -978,7 +1045,7 @@ async function gardeVideos() {
   if (rate) return hors(navigator.onLine ? "Incomplet" : "Pas de réseau");
   const bon = new Set(l.map((u) => new URL(u, location).href));
   for (const k of await c.keys()) if (!bon.has(k.url)) await c.delete(k);
-  (_b = (_a2 = navigator.storage) == null ? void 0 : _a2.persist) == null ? void 0 : _b.call(_a2).catch(() => {
+  (_b2 = (_a2 = navigator.storage) == null ? void 0 : _a2.persist) == null ? void 0 : _b2.call(_a2).catch(() => {
   });
 }
 let verif = 0;
@@ -1025,7 +1092,7 @@ async function appliqueMaj() {
 window.elanPret = true;
 $("#retour").innerHTML = I.retour;
 $("#son").dataset.son = "rond";
-vue = ((_a = history.state) == null ? void 0 : _a.p) ? history.state : { p: "accueil" };
+vue = ((_b = history.state) == null ? void 0 : _b.p) ? history.state : { p: "accueil" };
 if (vue.p === "fiche" && !EXERCICES[vue.id]) vue = { p: "accueil" };
 history.replaceState({ ...vue }, "");
 rendu();
@@ -1034,9 +1101,9 @@ if (sessionStorage.getItem("elan.maj") === VERSION) {
   info(`Appli à jour, version ${VERSION}.`);
 }
 (async () => {
-  var _a2, _b;
+  var _a2, _b2;
   const r = await ((_a2 = navigator.serviceWorker) == null ? void 0 : _a2.getRegistration());
-  if (navigator.serviceWorker && !((_b = (r == null ? void 0 : r.active) || (r == null ? void 0 : r.waiting) || (r == null ? void 0 : r.installing)) == null ? void 0 : _b.scriptURL.endsWith(`?v=${VERSION}`))) await navigator.serviceWorker.register(`sw.js?v=${VERSION}`, { updateViaCache: "none" }).catch(() => {
+  if (navigator.serviceWorker && !((_b2 = (r == null ? void 0 : r.active) || (r == null ? void 0 : r.waiting) || (r == null ? void 0 : r.installing)) == null ? void 0 : _b2.scriptURL.endsWith(`?v=${VERSION}`))) await navigator.serviceWorker.register(`sw.js?v=${VERSION}`, { updateViaCache: "none" }).catch(() => {
   });
   await verifie();
   gardeVideos();
