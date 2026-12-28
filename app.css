@@ -1958,6 +1958,31 @@ li + li > .ligne {
     font-size: 1.4rem;
   }
 }
+@media (max-height: 580px) and (orientation: portrait) {
+  .cadran b {
+    font-size: 21vh;
+    line-height: .95;
+  }
+  .chrono #mot {
+    font-size: 1.5rem;
+  }
+  .cadran .sous {
+    font-size: 1.2rem;
+  }
+  .rest .cadran .sous {
+    font-size: 1.1rem;
+  }
+  .chrono {
+    padding-top: 10px;
+  }
+  .chrono .tour {
+    margin-bottom: 4px;
+    font-size: 1rem;
+  }
+  .chrono .tour span {
+    margin-left: 6px;
+  }
+}
 @media (orientation: landscape) and (min-width: 640px) {
   #seance {
     grid-template: minmax(0, 1fr)/minmax(0, 1.05fr) minmax(330px, 1fr);
