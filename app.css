@@ -326,6 +326,32 @@ video {
 .choix [aria-pressed=true] span {
   color: #e4e5fb;
 }
+.choix.trois {
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 10px;
+}
+.choix .temps {
+  display: flex;
+  margin-top: 8px;
+  border-radius: 9px;
+  overflow: hidden;
+  color: #fff;
+}
+.choix .temps i {
+  font-style: normal;
+  font-weight: 650;
+  font-size: 1rem;
+  text-align: center;
+  background: var(--retour);
+  line-height: 1.7;
+  min-width: 1.7em;
+}
+.choix .temps .e {
+  background: var(--effort);
+}
+.choix [aria-pressed=true] .temps {
+  color: #fff;
+}
 .ligne {
   width: 100%;
   text-align: left;
@@ -1113,6 +1139,145 @@ li + li > .ligne {
 .en-pause .scene video {
   opacity: .45;
 }
+#seance.sifflet {
+  grid-template-rows: minmax(0, 35fr) minmax(0, 65fr);
+}
+.chrono {
+  --fond:var(--bande);
+  position: relative;
+  z-index: 3;
+  isolation: isolate;
+  overflow: hidden;
+  margin-top: -30px;
+  border-radius: 34px 34px 0 0;
+  background: var(--fond);
+  color: #fff;
+  padding: 14px 20px calc(16px + var(--bas));
+  display: flex;
+  flex-direction: column;
+  transition: background .25s;
+}
+.chrono.work {
+  --fond:var(--effort);
+}
+.chrono.rest {
+  --fond:var(--retour);
+}
+.en-pause .chrono {
+  --fond:var(--encre);
+}
+.chrono::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: rgb(0 0 0/.2);
+  transform-origin: top;
+  transform: scaleY(calc(1 - var(--r,1)));
+}
+.cadran {
+  flex: 1;
+  min-height: 0;
+  display: block;
+  width: 100%;
+  text-align: center;
+  color: #fff;
+}
+.cadran span {
+  display: block;
+}
+.chrono #mot {
+  font-size: 2.5rem;
+  line-height: 1.1;
+  font-weight: 750;
+  letter-spacing: -.02em;
+}
+.cadran b {
+  display: block;
+  font-size: 26vh;
+  font-size: min(56vw, 27vh);
+  line-height: .98;
+  font-weight: 750;
+  letter-spacing: -.05em;
+  font-variant-numeric: tabular-nums;
+}
+.chrono .bond {
+  animation: bond .4s var(--ressort);
+}
+.cadran .sous {
+  font-size: 1.7rem;
+  line-height: 1.2;
+  font-weight: 650;
+}
+.rest .cadran .sous {
+  font-size: 1.25rem;
+}
+.cycles {
+  display: flex;
+  align-items: center;
+  height: 22px;
+  margin: 8px -3px 4px;
+}
+.cycles i {
+  height: 8px;
+  margin: 0 3px;
+  border-radius: 9px;
+  background: rgb(255 255 255/.34);
+  overflow: hidden;
+}
+.cycles .work {
+  height: 22px;
+}
+.cycles i::after {
+  content: "";
+  display: block;
+  height: 100%;
+  background: #fff;
+  transform-origin: left;
+  transform: scaleX(var(--v,0));
+}
+.chrono .tour {
+  text-align: center;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.chrono .commandes button {
+  background: rgb(0 0 0/.24);
+  color: #fff;
+}
+.chrono .commandes .pause {
+  background: #fff;
+  color: var(--fond);
+}
+.chrono button:focus-visible {
+  outline-color: #fff;
+}
+.inst .rang b {
+  font-size: 6.4rem;
+  line-height: 1;
+  font-weight: 750;
+  letter-spacing: -.05em;
+  font-variant-numeric: tabular-nums;
+}
+.inst h2 small {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+.inst .etapes {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  align-content: start;
+  gap: 12px;
+  margin: 12px 0;
+}
+.inst .etapes li::before {
+  background: #fff;
+  color: var(--bande);
+}
 .final {
   position: absolute;
   top: 0;
@@ -1310,6 +1475,33 @@ li + li > .ligne {
     height: 76px;
   }
 }
+@media (max-height: 700px) {
+  .chrono #mot {
+    font-size: 2rem;
+  }
+  .inst .rang b {
+    font-size: 5rem;
+  }
+  .inst h2 {
+    font-size: 1.35rem;
+  }
+  .inst .etapes {
+    font-size: 1.0625rem;
+    line-height: 1.35;
+    gap: 8px;
+  }
+  .inst .etapes li {
+    grid-template-columns: 32px 1fr;
+    gap: 10px;
+  }
+  .inst .etapes li::before {
+    width: 32px;
+    height: 32px;
+  }
+  .cadran .sous {
+    font-size: 1.4rem;
+  }
+}
 @media (orientation: landscape) and (min-width: 640px) {
   #seance {
     grid-template: minmax(0, 1fr)/minmax(0, 1.05fr) minmax(330px, 1fr);
@@ -1325,6 +1517,23 @@ li + li > .ligne {
   }
   .panneau > * {
     width: 100%;
+  }
+  #seance.sifflet {
+    grid-template: minmax(0, 1fr)/minmax(0, 1fr) minmax(330px, 1.4fr);
+  }
+  .chrono {
+    margin: 0;
+    border-radius: 34px 0 0 34px;
+  }
+  #seance.sifflet .hautbar {
+    right: 58.3%;
+  }
+  .cadran b {
+    font-size: 36vh;
+    font-size: min(30vw, 36vh);
+  }
+  .inst .rang b {
+    font-size: 4.5rem;
   }
   .boucle {
     height: 110px;

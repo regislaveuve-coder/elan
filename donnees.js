@@ -154,5 +154,10 @@ export const PROGRAMMES = {
     jours: { 1: ["ex1", "ex2"], 3: ["ex5", "ex6"], 5: ["ex3", "ex4"] }
   }
 };
+export const TEMPOS = {
+  doux: { nom: "Doux", w: 20, r: 40, n: 3 },
+  moyen: { nom: "Moyen", w: 30, r: 30, n: 3 },
+  tabata: { nom: "Tabata", w: 20, r: 10, n: 4 }
+};
 export const REPOS = 60;
 export const JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
