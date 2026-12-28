@@ -246,6 +246,25 @@ video {
   font-size: 1.0625rem;
   box-shadow: 0 4px 16px rgb(21 22 58/.12);
 }
+.scene .bientot,
+.affiche .bientot {
+  position: absolute;
+  z-index: 2;
+  right: 16px;
+  white-space: nowrap;
+  background: rgb(255 255 255/.9);
+  color: var(--bande);
+  padding: 6px 14px;
+  border-radius: 99px;
+  font-weight: 600;
+  font-size: 1rem;
+}
+.scene .bientot {
+  bottom: 48px;
+}
+.affiche .bientot {
+  bottom: 100px;
+}
 .semaine {
   display: grid;
   grid-template-columns: repeat(7, 1fr);

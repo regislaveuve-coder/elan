@@ -1,7 +1,7 @@
 var _a;
-import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, REPOS, JOURS } from "./donnees.js?v=0.9.19";
-import { MEDIAS } from "./medias.js?v=0.9.19";
-const VERSION = "0.9.19";
+import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, REPOS, JOURS } from "./donnees.js?v=0.9.20";
+import { MEDIAS, PROVISOIRES } from "./medias.js?v=0.9.20";
+const VERSION = "0.9.20";
 const VITE = location.hostname === "localhost" ? +(new URLSearchParams(location.search).get("vite") || 1) : 1;
 const $ = (s, r = document) => r.querySelector(s);
 const TOUT = { ...EXERCICES, r1: { nom: "Respiration" } };
@@ -86,7 +86,8 @@ const joue = (v) => {
   return (_a2 = v == null ? void 0 : v.play) == null ? void 0 : _a2.call(v).catch(() => {
   });
 };
-const vid = (id, extra = "") => `<video ${extra} src="${video(id)}" poster="${image(id + "a")}" muted loop playsinline autoplay preload="auto" disablepictureinpicture aria-label="Démonstration : ${TOUT[id].nom}"></video>`;
+const bientot = (id) => PROVISOIRES.includes(id) ? '<span class="bientot">Vidéo bientôt</span>' : "";
+const vid = (id, extra = "") => `<video ${extra} src="${video(id)}" poster="${image(id + "a")}" muted loop playsinline autoplay preload="auto" disablepictureinpicture aria-label="Démonstration : ${TOUT[id].nom}"></video>${bientot(id)}`;
 function feuille(html, actions) {
   var _a2;
   const v = $("#voile"), avant = document.activeElement;
@@ -276,10 +277,9 @@ function accueil() {
     <button class="version" id="version">${I.maj}Version ${VERSION}</button></section>`;
 }
 const efforts = (id) => EXERCICES[id].cotes ? 2 : TEMPOS[tempo].n;
-const ENFONDU = ["ex5", "ex6"];
 const vedettes = (ids) => {
-  const l = ids.filter((id) => !ENFONDU.includes(id));
-  return l.length ? l : Object.keys(EXERCICES).filter((id) => !ENFONDU.includes(id));
+  const pret = (id) => !PROVISOIRES.includes(id), l = ids.filter(pret);
+  return l.length ? l : Object.keys(EXERCICES).filter(pret);
 };
 const dose = (id) => {
   const e = EXERCICES[id];
@@ -287,7 +287,7 @@ const dose = (id) => {
   return `${e.series} séries de ${repsDe(id)}${e.cotes ? ", chaque jambe" : ""}`;
 };
 const exos = () => `<div class="titre-page"><h1>Les exercices</h1><p class="petit">Touchez une image pour tout voir.</p></div><div class="galerie">${Object.entries(EXERCICES).map(([id, e]) => `
-  <button class="affiche" data-fiche="${id}"><img src="${image(id + "a")}" alt=""><video data-vue src="${video(id)}" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video><span class="bas"><b>${e.nom}</b><span>${e.zone}</span><em>${style === "sifflet" ? `${efforts(id)} × ${TEMPOS[tempo].w} s` : `${e.series} × ${repsDe(id)}`}</em></span></button>`).join("")}</div>`;
+  <button class="affiche" data-fiche="${id}"><img src="${image(id + "a")}" alt=""><video data-vue src="${video(id)}" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>${bientot(id)}<span class="bas"><b>${e.nom}</b><span>${e.zone}</span><em>${style === "sifflet" ? `${efforts(id)} × ${TEMPOS[tempo].w} s` : `${e.series} × ${repsDe(id)}`}</em></span></button>`).join("")}</div>`;
 function fiche(id) {
   const e = EXERCICES[id];
   return `<article class="fiche"><div class="scene">${vid(id)}</div><div class="corps">
@@ -435,7 +435,7 @@ function ouvre(ids, { solo = false, i = 0, stats, st = style, tp = tempo } = {})
   while (c.e[i].t === "work" || c.e[i].t === "rest") i--;
   S = { ids, solo, st, tp, ...c, i, t: 0, pause: false, reps: 0, series: 0, exos: {}, debut: Date.now(), actif: 0, ...stats };
   const s = $("#seance");
-  s.innerHTML = `<div class="scene"><video id="vs" muted loop playsinline preload="auto" disablepictureinpicture></video><div id="gros"></div></div>
+  s.innerHTML = `<div class="scene"><video id="vs" muted loop playsinline preload="auto" disablepictureinpicture></video><div id="gros"></div><span class="bientot" id="bientot" hidden>Vidéo bientôt</span></div>
     <div class="hautbar"><button class="rond" data-s="quitter" aria-label="Arrêter la séance">${I.fermer}</button><div class="fil" aria-hidden="true">${"<i></i>".repeat(S.groupes)}</div><button class="rond" data-a="son" data-son="rond"></button></div>
     <div class="panneau" id="pan"></div>`;
   s.hidden = false;
@@ -516,6 +516,7 @@ function etape() {
   if (x.t === "fin") return fin();
   const cote = x.c ? `, jambe ${x.c}` : "", demo = x.t === "verif" ? "r1" : x.id;
   source(v, demo);
+  $("#bientot").hidden = !PROVISOIRES.includes(demo);
   v.classList.toggle("miroir", x.c === "droite");
   v.playbackRate = x.t === "calme" ? 0.5 : 1;
   if (FIXE[x.t]) {
