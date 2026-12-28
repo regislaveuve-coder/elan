@@ -1,7 +1,7 @@
 var _a;
-import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, REPOS, JOURS } from "./donnees.js?v=0.9.22";
-import { MEDIAS, PROVISOIRES } from "./medias.js?v=0.9.22";
-const VERSION = "0.9.22";
+import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, REPOS, JOURS } from "./donnees.js?v=0.9.23";
+import { MEDIAS, PROVISOIRES } from "./medias.js?v=0.9.23";
+const VERSION = "0.9.23";
 const VITE = location.hostname === "localhost" ? +(new URLSearchParams(location.search).get("vite") || 1) : 1;
 const $ = (s, r = document) => r.querySelector(s);
 const TOUT = { ...EXERCICES, r1: { nom: "Respiration" } };
@@ -243,7 +243,7 @@ const enSeance = () => !$("#seance").hidden;
 function accueil() {
   const maj = /* @__PURE__ */ new Date(), pr = prochaine(maj), auj = (pr == null ? void 0 : pr.n) === 0, fini = jourFait(maj), jours = PROGRAMMES[programme].jours, ids = style === "sifflet" ? pr.ids.slice(0, TEMPOS[tempo].max) : pr.ids;
   const lundi = plus(maj, -((maj.getDay() + 6) % 7));
-  const titre = auj ? programme === "complet" ? "Séance complète" : "Séance douceur" : fini ? "Bravo, c’est fait" : "Repos aujourd’hui";
+  const titre = auj ? programme === "complet" ? "Séance complète" : "Séance courte" : fini ? "Bravo, c’est fait" : "Repos aujourd’hui";
   const sous = auj ? `${ids.length} exercices, environ ${minutes(ids)} minutes` : `Prochaine séance ${quand(pr.n)}`;
   const cours = seanceEnCours();
   const debut = plus(lundi, -21), total = histo.filter((h) => h.jour >= cle(debut)).reduce((a, h) => ({ s: a.s + 1, m: a.m + (h.min || 0), r: a.r + (h.reps || 0) }), { s: 0, m: 0, r: 0 });
@@ -262,7 +262,7 @@ function accueil() {
     ${style === "sifflet" ? `<div class="choix trois">${Object.entries(TEMPOS).map(([k, t]) => `<button data-tempo="${k}" aria-pressed="${k === tempo}"><b>${t.nom}</b><span class="temps" aria-label="${t.w} secondes d’effort, ${t.r} secondes de repos"><i class="e" style="flex:${t.w}">${t.w}</i><i style="flex:${t.r}">${t.r}</i></span></button>`).join("")}</div>
     <p class="petit" style="margin-top:12px">${TEMPOS[tempo].n} efforts par exercice. ${tempo === "tabata" ? "Repos très court : à garder pour les jours de forme. Le geste reste lent." : "Secondes d’effort en orange, de repos en bleu."}</p>` : ""}</section>
   <section class="zone"><h2>${auj ? "Au programme" : `Au programme ${quand(pr.n)}`}</h2><ul>
-    ${ligne("w1", "Échauffement", "3 minutes, sans élastique", false)}
+    ${ligne("e1", "Échauffement", "3 minutes, debout, sans élastique", false)}
     ${ids.map((id) => ligne(id, EXERCICES[id].nom, dose(id))).join("")}
     ${ligne("r1", "Respiration", "1 minute pour finir au calme", false)}</ul></section>
   <section class="zone"><h2>Mes 4 semaines</h2><div class="chiffres"><div><b>${total.s}</b>séance${total.s > 1 ? "s" : ""}</div><div><b>${total.m}</b>minute${total.m > 1 ? "s" : ""}</div><div><b>${total.r}</b>mouvement${total.r > 1 ? "s" : ""}</div></div>

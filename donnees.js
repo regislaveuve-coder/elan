@@ -138,9 +138,9 @@ export const EXERCICES = {
   }
 };
 export const ECHAUFFEMENT = [
-  { id: "w1", nom: "Épaules", duree: 45, consigne: "Amenez les mains vers les hanches et ouvrez les épaules vers l’arrière, doucement." },
-  { id: "w2", nom: "Marche assise", duree: 60, consigne: "Levez un genou, puis l’autre, à votre rythme." },
-  { id: "w3", nom: "Poignets et chevilles", duree: 45, consigne: "Pliez les poignets vers le haut, puis vers le bas. Bougez aussi les chevilles." }
+  { id: "e1", nom: "Ouvertures de bras", duree: 45, consigne: "Debout, ouvrez grand les bras, puis ramenez-les. Prenez de l’ampleur." },
+  { id: "e2", nom: "Montées de genoux", duree: 60, consigne: "Montez un genou, puis l’autre, en rythme. Balancez les bras comme en courant." },
+  { id: "e3", nom: "Assis-debout", duree: 45, consigne: "Bras croisés, levez-vous d’un élan, puis rasseyez-vous en contrôlant la descente." }
 ];
 export const PROGRAMMES = {
   complet: {
@@ -149,7 +149,7 @@ export const PROGRAMMES = {
     jours: { 2: ["ex5", "ex6", "ex1", "ex2", "ex3", "ex4"], 5: ["ex5", "ex6", "ex1", "ex2", "ex3", "ex4"] }
   },
   doux: {
-    nom: "Douceur",
+    nom: "Séances courtes",
     resume: "3 petites séances par semaine",
     jours: { 1: ["ex1", "ex2"], 3: ["ex5", "ex6"], 5: ["ex3", "ex4"] }
   }
