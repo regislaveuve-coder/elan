@@ -1,17 +1,18 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" translate="no">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Élan, exercices sur chaise</title>
 <meta name="description" content="Exercices de musculation douce sur chaise, avec un élastique. Séances guidées, vidéos, hors connexion.">
 <meta name="theme-color" content="#e6e7ec">
+<meta name="google" content="notranslate">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icones/icone-192.png">
 <link rel="apple-touch-icon" href="icones/icone-192.png">
 <link rel="preload" href="font/lexend.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css?v=0.9.11">
+<link rel="stylesheet" href="app.css?v=0.9.14">
 </head>
 <body>
 <header id="tete"><div class="fond"></div><button id="retour" class="rond" aria-label="Retour" hidden></button><strong id="titre">Élan</strong><button id="son" class="rond" aria-label="Son"></button></header>
@@ -20,6 +21,7 @@
 <section id="seance" hidden aria-label="Séance en cours"></section>
 <div id="voile" hidden></div>
 <div id="info" role="status" aria-live="polite"></div>
+<script nomodule>window.elanPret = true; document.getElementById('page').innerHTML = '<div style="padding:110px 24px"><h1>Chrome est trop ancien</h1><p style="margin-top:16px">Ouvrez le Play Store, cherchez « Chrome », puis touchez « Mettre à jour ». Revenez ensuite ici.</p></div>';</script>
 <noscript>Cette application a besoin de JavaScript.</noscript>
 <script>
 // Filet de secours : si l'appli ne démarre pas (version abîmée), on efface la copie locale et on reprend celle du site.
@@ -36,6 +38,6 @@ setTimeout(async function () {
   location.reload();
 }, 8000);
 </script>
-<script type="module" src="app.js?v=0.9.11"></script>
+<script type="module" src="app.js?v=0.9.14"></script>
 </body>
 </html>
