@@ -1,7 +1,7 @@
-import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, REPOS, JOURS } from './donnees.js?v=0.9.6';
-import { MEDIAS } from './medias.js?v=0.9.6';
+import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, REPOS, JOURS } from './donnees.js?v=0.9.9';
+import { MEDIAS } from './medias.js?v=0.9.9';
 
-const VERSION = '0.9.6';
+const VERSION = '0.9.9';
 const VITE = location.hostname === 'localhost' ? +(new URLSearchParams(location.search).get('vite') || 1) : 1; // accéléré, essais locaux seulement
 const $ = (s, r = document) => r.querySelector(s);
 const TOUT = { ...EXERCICES, ...Object.fromEntries(ECHAUFFEMENT.map(e => [e.id, e])), r1: { nom: 'Respiration' } };
@@ -24,7 +24,8 @@ const plus = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const jourFait = d => histo.some(h => h.jour === cle(d) && h.complet);
 function prochaine(depuis = new Date(), inclus = true) {
   const jours = PROGRAMMES[programme].jours;
-  for (let n = inclus ? 0 : 1; n < 8; n++) { const d = plus(depuis, n); if (jours[d.getDay()] && !(n === 0 && jourFait(d))) return { d, n, ids: jours[d.getDay()] }; }
+  const fatigue = d => programme === 'complet' && jourFait(plus(d, -1)); // jamais deux séances complètes deux jours de suite
+  for (let n = inclus ? 0 : 1; n < 15; n++) { const d = plus(depuis, n); if (jours[d.getDay()] && !(n === 0 && jourFait(d)) && !fatigue(d)) return { d, n, ids: jours[d.getDay()] }; }
 }
 const quand = n => n === 0 ? 'aujourd’hui' : n === 1 ? 'demain' : JOURS[plus(new Date(), n).getDay()];
 const repsDe = id => Math.max(4, EXERCICES[id].reps + (ajust[id] || 0));
@@ -101,6 +102,7 @@ function accueil() {
   return `
   <section class="heros"><div class="mots"><p class="date">${maj.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, c => c.toUpperCase())}</p><h1>${titre}</h1><p>${sous}</p></div>
     <div class="scene">${vid(ids[0], 'id="vheros"')}</div><span class="legende" id="lheros">${TOUT[ids[0]].nom}</span></section>
+  <section class="zone" id="installer" ${invite ? '' : 'hidden'}><div class="conseil"><b>Gardez l’appli sous la main</b>Elle s’ouvrira comme une vraie application, même sans réseau.<button class="gros" style="margin-top:14px" data-a="installer">Installer</button></div></section>
   ${cours ? `<section class="zone"><div class="conseil"><b>Séance en pause</b>Vous étiez à : ${cours.ou}. <button class="gros clair" style="margin-top:14px;background:#fff" data-a="oublier">Repartir de zéro</button></div></section>` : ''}
   <section class="zone"><h2>Cette semaine</h2><ul class="semaine">${[...Array(7)].map((_, i) => { const d = plus(lundi, i), f = jourFait(d); return `<li class="${f ? 'fait' : jours[d.getDay()] ? 'prevu' : ''} ${cle(d) === cle(maj) ? 'jour' : ''}" aria-label="${JOURS[d.getDay()]}${f ? ', fait' : jours[d.getDay()] ? ', séance prévue' : ''}"><span>${JOURS[d.getDay()].slice(0, 3)}</span><i>${f ? I.ok : d.getDate()}</i></li>`; }).join('')}</ul></section>
   <section class="zone"><h2>Mon rythme</h2><div class="choix">${Object.entries(PROGRAMMES).map(([k, p]) => `<button data-prog="${k}" aria-pressed="${k === programme}"><b>${p.nom}</b><span>${p.resume}</span></button>`).join('')}</div></section>
@@ -113,7 +115,6 @@ function accueil() {
   <section class="zone"><h2>Réglages</h2>
     <button class="reglage" data-a="son" data-son="ligne"></button>
     <button class="reglage" data-a="securite"><span>Règles de sécurité</span><span>Lire</span></button>
-    <button class="reglage" data-a="installer" id="installer" ${invite ? '' : 'hidden'}><span>Mettre l’appli sur le téléphone</span><span>Installer</span></button>
     <div class="reglage"><span>Vidéos sans connexion</span><span id="hors">${etatHors}</span></div>
     <button class="version" id="version">${I.maj}Version ${VERSION}</button></section>`;
 }
@@ -197,13 +198,13 @@ function ouvre(ids, { solo = false, i = 0, stats } = {}) {
   s.innerHTML = `<div class="scene"><video id="vs" muted loop playsinline preload="auto" disablepictureinpicture></video><div id="gros"></div></div>
     <div class="hautbar"><button class="rond" data-s="quitter" aria-label="Arrêter la séance">${I.fermer}</button><div class="fil" aria-hidden="true">${'<i></i>'.repeat(S.groupes)}</div><button class="rond" data-a="son" data-son="rond"></button></div>
     <div class="panneau" id="pan"></div>`;
-  s.hidden = false; $('#dock').classList.add('cache'); document.documentElement.style.overflow = 'hidden'; $('#page').inert = true; $('#tete').inert = true;
+  s.hidden = false; $('#dock').classList.add('cache'); document.documentElement.style.overflow = 'hidden'; $('#page').inert = $('#tete').inert = $('#dock').inert = true;
   $('#page').querySelectorAll('video').forEach(v => v.pause());
   history.pushState({ seance: 1 }, ''); garde(true); majSon(); etape(); dernier = performance.now(); cancelAnimationFrame(boucle); boucle = requestAnimationFrame(tic);
 }
 function ferme() {
   cancelAnimationFrame(boucle); S = null; tais(); garde(false); $('#seance').hidden = true; $('#seance').innerHTML = ''; $('#seance').className = '';
-  document.documentElement.style.overflow = ''; $('#page').inert = false; $('#tete').inert = false; $('#voile').hidden = true; rendu(false); appliqueMaj();
+  document.documentElement.style.overflow = ''; $('#page').inert = $('#tete').inert = $('#dock').inert = false; $('#voile').hidden = true; rendu(false); appliqueMaj();
 }
 const E = () => S.e[S.i];
 function sauve() {
@@ -325,7 +326,7 @@ document.addEventListener('click', e => {
   if (b.id === 'retour') return history.back();
   if (b.id === 'son') return changeSon();
   ({ son: changeSon, solo: () => ouvre([vue.id], { solo: true }),
-    commencer() { const p = prochaine(); if (p.n === 0) return ouvre(p.ids); feuille(`<h2>Pas de séance prévue aujourd’hui</h2><p>Le repos compte aussi. Vous pouvez quand même faire celle de ${quand(p.n)}.</p><div class="pile"><button class="gros" data-a="oui">Faire la séance</button><button class="gros clair" data-a="non">Me reposer</button></div>`, { oui: () => ouvre(p.ids) }); },
+    commencer() { const p = prochaine(); if (p.n === 0) return ouvre(p.ids); feuille(`<h2>${jourFait(new Date()) ? 'Déjà fait aujourd’hui' : 'Pas de séance prévue aujourd’hui'}</h2><p>Le repos compte aussi. Vous pouvez quand même faire celle de ${quand(p.n)}.</p><div class="pile"><button class="gros" data-a="oui">Faire la séance</button><button class="gros clair" data-a="non">Me reposer</button></div>`, { oui: () => ouvre(p.ids) }); },
     reprendre() { const c = seanceEnCours(); c ? ouvre(c.ids, { i: c.i, stats: c.stats }) : rendu(); },
     oublier() { memo.ecrire('cours', null); rendu(false); },
     securite: () => feuille(`<h2>Règles de sécurité</h2><ul class="liste-check">${['Chaise stable, sans roulettes, contre un mur.', 'Chaussures fermées, jamais pieds nus avec l’élastique.', 'Élastique sans fissure. Au moindre doute, prenez le deuxième.', 'Gestes lents. On souffle pendant l’effort.', 'Une douleur, un vertige : on arrête tout de suite.', 'Un souci de santé ou une opération récente : demandez d’abord à votre médecin.'].map(l => `<li>${I.ok}<span>${l}</span></li>`).join('')}</ul><div class="pile"><button class="gros" data-a="ok">Compris</button></div>`, {}),
@@ -339,7 +340,7 @@ addEventListener('popstate', e => {
   const n = e.state?.p ? e.state : { p: 'accueil' }; if (n.p !== vue.p || n.id !== vue.id) va(n, { pousse: false });
 });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { if (enSeance() && S && !S.pause) { pause(true); sauve(); } } else { if (enSeance()) garde(true); else { if (vue.p === 'accueil' && $('#voile').hidden && jourAffiche !== cle(new Date())) { jourAffiche = cle(new Date()); rendu(false); } verifie(); } }
+  if (document.hidden) { if (enSeance() && S && !S.pause) { pause(true); sauve(); } } else { if (enSeance()) { garde(true); if (S && !S.pause && E().t !== 'pret') joue($('#vs')); } else { if (vue.p === 'accueil' && $('#voile').hidden && jourAffiche !== cle(new Date())) { jourAffiche = cle(new Date()); rendu(false); } verifie(); } }
 });
 let jourAffiche = cle(new Date());
 
@@ -380,7 +381,8 @@ vue = history.state?.p ? history.state : { p: 'accueil' }; if (vue.p === 'fiche'
 if ('speechSynthesis' in window) speechSynthesis.getVoices();
 if (sessionStorage.getItem('elan.maj') === VERSION) { sessionStorage.removeItem('elan.maj'); info(`Appli à jour, version ${VERSION}.`); }
 (async () => {
-  if ('serviceWorker' in navigator && !(await navigator.serviceWorker.getRegistration())) await navigator.serviceWorker.register(`sw.js?v=${VERSION}`, { updateViaCache: 'none' }).catch(() => {});
+  const r = await navigator.serviceWorker?.getRegistration(); // absent, ou resté sur une ancienne version
+  if (navigator.serviceWorker && !(r?.active || r?.waiting || r?.installing)?.scriptURL.endsWith(`?v=${VERSION}`)) await navigator.serviceWorker.register(`sw.js?v=${VERSION}`, { updateViaCache: 'none' }).catch(() => {});
   await verifie(); gardeVideos();
 })();
 addEventListener('online', () => { verifie(); gardeVideos(); });
