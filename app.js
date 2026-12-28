@@ -1,7 +1,7 @@
 var _a;
-import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, REPOS, JOURS } from "./donnees.js?v=0.9.14";
-import { MEDIAS } from "./medias.js?v=0.9.14";
-const VERSION = "0.9.14";
+import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, REPOS, JOURS } from "./donnees.js?v=0.9.16";
+import { MEDIAS } from "./medias.js?v=0.9.16";
+const VERSION = "0.9.16";
 const VITE = location.hostname === "localhost" ? +(new URLSearchParams(location.search).get("vite") || 1) : 1;
 const $ = (s, r = document) => r.querySelector(s);
 const TOUT = { ...EXERCICES, r1: { nom: "Respiration" } };
@@ -238,6 +238,20 @@ function dock() {
   const o = (p, t, i) => `<button class="onglet" data-p="${p}" ${vue.p === p ? 'aria-current="page"' : ""}>${i}${t}</button>`;
   d.innerHTML = o("accueil", "Accueil", I.maison) + `<button class="gros" data-a="${seanceEnCours() ? "reprendre" : "commencer"}">${I.jouer}${seanceEnCours() ? "Reprendre" : "Commencer"}</button>` + o("exos", "Exercices", I.liste);
 }
+document.addEventListener("error", (e) => {
+  const v = e.target;
+  if (v.tagName !== "VIDEO" || !v.getAttribute("src")) return;
+  const n = v.essais = (v.essais || 0) + 1;
+  setTimeout(() => {
+    if (!v.isConnected || !v.getAttribute("src")) return;
+    v.load();
+    if (n < 5) joue(v);
+    else v.autoplay = false;
+  }, 700 * n);
+}, true);
+document.addEventListener("playing", (e) => {
+  e.target.essais = 0;
+}, true);
 let regard;
 function rendu(haut = true) {
   clearInterval(minuterieHeros);
@@ -345,7 +359,11 @@ function ouvre(ids, { solo = false, i = 0, stats } = {}) {
   $("#dock").classList.add("cache");
   document.documentElement.style.overflow = "hidden";
   $("#page").inert = $("#tete").inert = $("#dock").inert = true;
-  $("#page").querySelectorAll("video").forEach((v) => v.pause());
+  $("#page").querySelectorAll("video").forEach((v) => {
+    v.pause();
+    v.removeAttribute("src");
+    v.load();
+  });
   history.pushState({ seance: 1 }, "");
   garde(true);
   majSon();
@@ -584,12 +602,12 @@ function fin() {
   }
   const pr = prochaine(/* @__PURE__ */ new Date(), !complet);
   $("#seance").insertAdjacentHTML("beforeend", `<div class="final" role="dialog" aria-label="Séance terminée"><svg class="boucle" viewBox="0 0 320 170" aria-hidden="true"><path pathLength="1" d="M160 85C120 20 30 15 25 85s95 65 135 0 130-70 135 0-95 65-135 0"/><path class="coche" pathLength="1" d="M124 86l26 27 48-54"/></svg>
-    <div><h1>Bravo !</h1><p style="margin-top:8px">${complet ? "Séance terminée. " : S.series ? "C’est toujours ça de fait. " : ""}${S.solo ? "" : `Rendez-vous ${quand(pr.n)}.`}</p></div>
+    <div><h1>${S.series ? "Bravo !" : "À bientôt"}</h1><p style="margin-top:8px">${complet ? "Séance terminée. " : S.series ? "C’est toujours ça de fait. " : ""}${S.solo ? "" : `Rendez-vous ${quand(pr.n)}.`}</p></div>
     <div class="chiffres"><div><b>${min}</b>minute${min > 1 ? "s" : ""}</div><div><b>${S.series}</b>série${S.series > 1 ? "s" : ""}</div><div><b>${S.reps}</b>mouvement${S.reps > 1 ? "s" : ""}</div></div>
     <p>Pensez à boire un verre d’eau.</p><button class="gros" data-s="terminer">Terminer</button></div>`);
   $(".final .gros").focus({ preventScroll: true });
   [523, 659, 784, 1047].forEach((f, k) => bip(f, f, 0.4, 0.13, k * 0.14));
-  dis("Bravo, c’est terminé. Pensez à boire un verre d’eau.");
+  dis(S.series ? "Bravo, c’est terminé. Pensez à boire un verre d’eau." : "À bientôt.");
 }
 let sortie = false;
 $("#seance").addEventListener("click", (e) => {
