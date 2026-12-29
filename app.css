@@ -23,7 +23,7 @@
   --accent:#3d419c;
   --sur-pale:#2b2e78;
   --plateau:#e6e7ec;
-  --verre:rgb(255 255 255/.8);
+  --verre:#fff;
   --fond-tete:rgb(230 231 236/.97);
   --clair:#fff;
   --piste:#d3d5e0;
@@ -45,7 +45,7 @@
     --bande-pale:#343867;
     --accent:#b3b7ff;
     --sur-pale:#e6e7ff;
-    --verre:rgb(40 43 72/.94);
+    --verre:#282b48;
     --fond-tete:rgb(18 20 38/.97);
     --clair:#4a4f9c;
     --piste:#30344f;

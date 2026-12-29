@@ -1,7 +1,7 @@
 var _a, _b, _c;
-import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, JOURS } from "./donnees.js?v=1.4.4";
-import { MEDIAS, PROVISOIRES } from "./medias.js?v=1.4.4";
-const VERSION = "1.4.4";
+import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, JOURS } from "./donnees.js?v=1.4.5";
+import { MEDIAS, PROVISOIRES } from "./medias.js?v=1.4.5";
+const VERSION = "1.4.5";
 const VITE = location.hostname === "localhost" ? +(new URLSearchParams(location.search).get("vite") || 1) : 1;
 const $ = (s, r = document) => r.querySelector(s);
 const TOUT = { ...EXERCICES, r1: { nom: "Respiration" } };
@@ -383,7 +383,7 @@ function defile() {
   let n = 0;
   minuterieHeros = setInterval(() => {
     const v = $("#vheros");
-    if (!v || document.hidden || enSeance() || scrollY > 500) return;
+    if (!v || document.hidden || dort || enSeance() || scrollY > 500) return;
     n = (n + 1) % ids.length;
     v.style.opacity = 0;
     setTimeout(() => {
@@ -435,6 +435,23 @@ function entete() {
   $("#tete").style.setProperty("--p", Math.min(1, Math.max(0, (scrollY - 14) / h)).toFixed(3));
 }
 addEventListener("scroll", entete, { passive: true });
+let dort = false, tDort;
+function eveil() {
+  clearTimeout(tDort);
+  tDort = setTimeout(() => {
+    if (enSeance()) return eveil();
+    dort = true;
+    document.querySelectorAll("#page video").forEach((v) => v.pause());
+  }, 12e4 / VITE);
+  if (dort) {
+    dort = false;
+    document.querySelectorAll("#page video").forEach((v) => {
+      const c = v.getBoundingClientRect();
+      if (c.bottom > 0 && c.top < innerHeight) joue(v);
+    });
+  }
+}
+for (const e of ["pointerdown", "keydown", "scroll", "focus"]) addEventListener(e, eveil, { passive: true });
 let S = null, boucle = 0, dernier = 0;
 function construit(ids, solo, tp = tempo) {
   if (!solo && TEMPOS[tp].max) ids = ids.slice(0, TEMPOS[tp].max);
@@ -939,6 +956,7 @@ document.addEventListener("visibilitychange", () => {
         jourAffiche = cle(/* @__PURE__ */ new Date());
         rendu(false);
       }
+      eveil();
       majRappel();
       verifie();
     }
@@ -1134,6 +1152,7 @@ if (vue.p === "fiche" && !EXERCICES[vue.id]) vue = { p: "accueil" };
 history.replaceState({ ...vue }, "");
 rendu();
 majRappel();
+eveil();
 setTimeout(proposeApk, 900);
 if (sessionStorage.getItem("elan.maj") === VERSION) {
   sessionStorage.removeItem("elan.maj");
