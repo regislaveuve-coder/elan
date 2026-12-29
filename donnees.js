@@ -271,17 +271,17 @@ export const ECHAUFFEMENT = [
   { id: "e3", nom: "Assis-debout", duree: 45, consigne: "Bras croisés, levez-vous d’un élan, puis rasseyez-vous en contrôlant la descente." }
 ];
 export const PROGRAMMES = {
-  complet: {
-    nom: "Assis",
-    titre: "Séance assise",
-    resume: "Sur une chaise, 2 séances par semaine",
-    jours: { 2: ["ex5", "ex6", "ex1", "ex2", "ex3", "ex4"], 5: ["ex5", "ex6", "ex1", "ex2", "ex3", "ex4"] }
-  },
   debout: {
     nom: "Debout",
     titre: "Séance debout",
     resume: "Debout et au sol, 2 séances par semaine",
     jours: { 2: ["ex11", "ex9", "ex10", "ex12", "ex13"], 5: ["ex11", "ex9", "ex10", "ex12", "ex13"] }
+  },
+  complet: {
+    nom: "Assis",
+    titre: "Séance assise",
+    resume: "Sur une chaise, 2 séances par semaine",
+    jours: { 2: ["ex5", "ex6", "ex1", "ex2", "ex3", "ex4"], 5: ["ex5", "ex6", "ex1", "ex2", "ex3", "ex4"] }
   },
   doux: {
     nom: "Séances courtes",

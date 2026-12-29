@@ -1,7 +1,7 @@
 var _a, _b;
-import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, JOURS } from "./donnees.js?v=1.4.2";
-import { MEDIAS, PROVISOIRES } from "./medias.js?v=1.4.2";
-const VERSION = "1.4.2";
+import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, JOURS } from "./donnees.js?v=1.4.3";
+import { MEDIAS, PROVISOIRES } from "./medias.js?v=1.4.3";
+const VERSION = "1.4.3";
 const VITE = location.hostname === "localhost" ? +(new URLSearchParams(location.search).get("vite") || 1) : 1;
 const $ = (s, r = document) => r.querySelector(s);
 const TOUT = { ...EXERCICES, r1: { nom: "Respiration" } };
@@ -26,8 +26,8 @@ const memo = {
     }
   }
 };
-let programme = memo.lire("programme", "complet");
-if (!PROGRAMMES[programme]) programme = "complet";
+let programme = memo.lire("programme", "debout");
+if (!PROGRAMMES[programme]) programme = "debout";
 let pompes = memo.lire("pompes", "");
 if (!((_a = EXERCICES[pompes]) == null ? void 0 : _a.plus)) pompes = "";
 const joursDe = () => {
@@ -356,7 +356,7 @@ function rendu(haut = true) {
   const pg = $("#page");
   pg.classList.toggle("large", vue.p === "exos");
   pg.innerHTML = vue.p === "fiche" ? fiche(vue.id) : vue.p === "exos" ? exos() : accueil();
-  $("#titre").textContent = vue.p === "fiche" ? EXERCICES[vue.id].nom : vue.p === "exos" ? "Les exercices" : "Élan";
+  $("#titre").textContent = vue.p === "fiche" ? EXERCICES[vue.id].nom : vue.p === "exos" ? "Les exercices" : "Élastique";
   $("#retour").hidden = vue.p !== "fiche";
   dock();
   majSon();
@@ -859,7 +859,7 @@ document.addEventListener("click", (e) => {
     $(`[data-tempo=${tempo}]`).focus({ preventScroll: true });
     return;
   }
-  if (b.id === "version") return verifie(true);
+  if (b.id === "version") return forceMaj();
   if (b.id === "retour") return history.back();
   if (b.id === "son") return changeSon();
   (_c = (_b2 = {
@@ -977,27 +977,58 @@ async function gardeVideos() {
   });
 }
 let verif = 0;
-async function verifie(demande2 = false) {
-  if (!demande2 && Date.now() - verif < 6e4) return;
+async function verifie() {
+  if (force || Date.now() - verif < 6e4) return;
   verif = Date.now();
-  const b = $("#version");
-  if (demande2) b == null ? void 0 : b.classList.add("tourne");
   try {
     const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
     if (!r.ok) throw 0;
     const { version } = await r.json();
-    if (version === VERSION) {
-      if (demande2) info("Vous avez la dernière version.");
-      return;
-    }
-    if (!demande2 && sessionStorage.getItem("elan.maj") === version) return;
+    if (version === VERSION || force) return;
+    if (sessionStorage.getItem("elan.maj") === version) return;
     attente = version;
     if (enSeance()) return;
     await appliqueMaj();
   } catch {
-    if (demande2) info("Pas de connexion. Réessayez plus tard.");
-  } finally {
-    setTimeout(() => b == null ? void 0 : b.classList.remove("tourne"), 500);
+  }
+}
+let force = false;
+async function forceMaj() {
+  var _a2;
+  if (force) return;
+  force = true;
+  const b = $("#version");
+  b == null ? void 0 : b.classList.add("tourne");
+  info("Mise à jour en cours…", 25e3);
+  try {
+    const v = await Promise.race([(async () => {
+      const lit = async (u) => {
+        const r2 = await fetch(u + (u.includes("?") ? "&" : "?") + "frais=" + Date.now(), { cache: "no-store" });
+        if (!r2.ok) throw 0;
+        return r2.text();
+      };
+      const { version } = JSON.parse(await lit("version.json"));
+      if (!(await lit("index.html")).includes(`app.js?v=${version}"`)) throw 0;
+      await Promise.all(["app.css", "app.js", "donnees.js", "medias.js"].map((f) => lit(`${f}?v=${version}`)));
+      return version;
+    })(), new Promise((_, non) => setTimeout(non, 2e4))]);
+    if (enSeance()) {
+      force = false;
+      return;
+    }
+    sessionStorage.setItem("elan.maj", v);
+    const r = await ((_a2 = navigator.serviceWorker) == null ? void 0 : _a2.getRegistration());
+    if (r) await r.unregister();
+    if ("caches" in window) {
+      for (const k of await caches.keys()) if (k.startsWith("elan-") && k !== "elan-medias") await caches.delete(k);
+    }
+    await Promise.all(["./", "index.html", ...["app.css", "app.js", "donnees.js", "medias.js"].map((f) => `${f}?v=${v}`)].map((u) => fetch(u, { cache: "reload" }).catch(() => {
+    })));
+    location.reload();
+  } catch {
+    force = false;
+    b == null ? void 0 : b.classList.remove("tourne");
+    info(navigator.onLine ? "Mise à jour impossible pour l’instant. Réessayez plus tard." : "Pas de connexion. Réessayez plus tard.");
   }
 }
 async function appliqueMaj() {
