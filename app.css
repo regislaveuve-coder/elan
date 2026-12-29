@@ -20,7 +20,41 @@
   --haut:env(safe-area-inset-top,0px);
   --ressort:cubic-bezier(.3,1.5,.5,1);
   --sortie:cubic-bezier(.2,.8,.2,1);
-  color-scheme: light;
+  --accent:#3d419c;
+  --sur-pale:#2b2e78;
+  --plateau:#e6e7ec;
+  --verre:rgb(255 255 255/.8);
+  --fond-tete:rgb(230 231 236/.97);
+  --clair:#fff;
+  --piste:#d3d5e0;
+  --prevu:#b6b8e2;
+  --message:#15163a;
+  --ok-trait:#1d7a4d;
+  --voile:rgb(21 22 58/.5);
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --studio:#121426;
+    --carte:#23263f;
+    --encre:#f2f2fb;
+    --doux:#b9bcdc;
+    --trait:#393d5e;
+    --bande:#5257c4;
+    --bande-clair:#8b90f0;
+    --bande-pale:#343867;
+    --accent:#b3b7ff;
+    --sur-pale:#e6e7ff;
+    --verre:rgb(40 43 72/.94);
+    --fond-tete:rgb(18 20 38/.97);
+    --clair:#4a4f9c;
+    --piste:#30344f;
+    --prevu:#5a5fb0;
+    --message:#3f414d;
+    --retour:#08789a;
+    --ok-trait:#5fd39a;
+    --voile:rgb(0 0 0/.65);
+  }
 }
 * {
   box-sizing: border-box;
@@ -117,7 +151,7 @@ video {
   right: 0;
   bottom: 0;
   left: 0;
-  background: rgb(230 231 236/.97);
+  background: var(--fond-tete);
   opacity: var(--p,0);
   box-shadow: 0 1px 0 rgb(21 22 58/.1);
 }
@@ -150,7 +184,7 @@ video {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: rgb(255 255 255/.72);
+  background: var(--verre);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   box-shadow: 0 2px 10px rgb(21 22 58/.12);
@@ -201,7 +235,7 @@ video {
 .scene {
   position: relative;
   overflow: hidden;
-  background: var(--studio);
+  background: var(--plateau);
 }
 .scene video,
 .scene img {
@@ -236,12 +270,32 @@ video {
   transform: translateX(-50%);
   bottom: -14px;
   white-space: nowrap;
-  background: rgb(255 255 255/.86);
+  background: var(--verre);
   padding: 8px 16px;
   border-radius: 99px;
   font-weight: 600;
   font-size: 1.0625rem;
   box-shadow: 0 4px 16px rgb(21 22 58/.12);
+}
+@media (prefers-color-scheme: dark) {
+  .heros .scene {
+    margin: 18px 16px 0;
+    border-radius: 32px;
+    -webkit-mask: none;
+    mask: none;
+  }
+  .scene::after,
+  .affiche::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background: rgb(18 20 38/.12);
+    pointer-events: none;
+  }
 }
 .scene .bientot,
 .affiche .bientot {
@@ -367,6 +421,7 @@ video {
 }
 .choix [aria-pressed=true] .temps {
   color: #fff;
+  box-shadow: 0 0 0 2px #fff;
 }
 .ligne {
   width: 100%;
@@ -525,7 +580,7 @@ li + li > .ligne {
 }
 .etiquettes span {
   background: var(--bande-pale);
-  color: #2b2e78;
+  color: var(--sur-pale);
   border-radius: 99px;
   padding: 7px 15px;
   font-weight: 600;
@@ -634,7 +689,9 @@ li + li > .ligne {
 .fermable .gros {
   min-height: 54px;
   margin-top: 12px;
-  background: #fff;
+}
+.conseil .gros {
+  background: var(--clair);
 }
 .croix {
   position: absolute;
@@ -672,7 +729,7 @@ li + li > .ligne {
   font-size: 2.5rem;
   font-weight: 700;
   letter-spacing: -.03em;
-  color: var(--bande);
+  color: var(--accent);
 }
 .grille {
   display: grid;
@@ -683,7 +740,7 @@ li + li > .ligne {
 .grille i {
   height: 16px;
   border-radius: 99px;
-  background: #d3d5e0;
+  background: var(--piste);
 }
 .grille b {
   text-align: center;
@@ -696,10 +753,10 @@ li + li > .ligne {
   box-shadow: 0 0 0 2px var(--studio), 0 0 0 5px var(--effort);
 }
 .grille .prevu {
-  background: #b6b8e2;
+  background: var(--prevu);
 }
 .grille .fait {
-  background: var(--bande);
+  background: var(--accent);
 }
 .grille .futur {
   opacity: .45;
@@ -717,7 +774,7 @@ li + li > .ligne {
 }
 .reglage span:last-child {
   flex: none;
-  color: var(--bande);
+  color: var(--accent);
   font-weight: 650;
   text-align: right;
 }
@@ -759,7 +816,7 @@ li + li > .ligne {
   gap: 8px;
   padding: 8px;
   border-radius: 99px;
-  background: rgb(255 255 255/.8);
+  background: var(--verre);
   backdrop-filter: blur(22px) saturate(1.6);
   -webkit-backdrop-filter: blur(22px) saturate(1.6);
   box-shadow: 0 12px 36px rgb(21 22 58/.24), 0 1px 3px rgb(21 22 58/.14);
@@ -883,7 +940,7 @@ li + li > .ligne {
 }
 .gros.clair {
   background: var(--bande-pale);
-  color: #2b2e78;
+  color: var(--sur-pale);
 }
 .gros.vif {
   background: var(--effort);
@@ -899,9 +956,6 @@ li + li > .ligne {
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   overflow: hidden;
-}
-#seance .scene {
-  background: var(--studio);
 }
 #seance .scene video {
   position: absolute;
@@ -1045,7 +1099,7 @@ li + li > .ligne {
   font-weight: 600;
   font-size: 1.0625rem;
   background: var(--bande-pale);
-  color: #2b2e78;
+  color: var(--sur-pale);
   transition: transform .25s var(--ressort);
 }
 .commandes button:active {
@@ -1091,7 +1145,7 @@ li + li > .ligne {
 .liste-check svg {
   width: 34px;
   height: 34px;
-  color: var(--ok);
+  color: var(--ok-trait);
 }
 .anneau {
   position: relative;
@@ -1107,10 +1161,10 @@ li + li > .ligne {
 .anneau circle {
   fill: none;
   stroke-width: 11;
-  stroke: #d5d7e6;
+  stroke: var(--piste);
 }
 .anneau circle + circle {
-  stroke: var(--bande);
+  stroke: var(--accent);
   stroke-linecap: round;
   stroke-dasharray: 339.3;
   stroke-dashoffset: calc(339.3*(1 - var(--r,1)));
@@ -1156,7 +1210,7 @@ li + li > .ligne {
   --fond:var(--retour);
 }
 .en-pause .chrono {
-  --fond:var(--encre);
+  --fond:var(--message);
 }
 .chrono::before {
   content: "";
@@ -1371,7 +1425,7 @@ li + li > .ligne {
   bottom: 0;
   left: 0;
   z-index: 60;
-  background: rgb(21 22 58/.5);
+  background: var(--voile);
   display: grid;
   align-items: end;
   animation: fondu .25s;
@@ -1412,7 +1466,7 @@ li + li > .ligne {
   top: calc(var(--haut) + 74px);
   width: max-content;
   max-width: calc(100% - 32px);
-  background: var(--encre);
+  background: var(--message);
   color: #fff;
   font-weight: 550;
   padding: 14px 22px;

@@ -1,7 +1,7 @@
 var _a, _b;
-import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, JOURS } from "./donnees.js?v=1.1.0";
-import { MEDIAS, PROVISOIRES } from "./medias.js?v=1.1.0";
-const VERSION = "1.1.0";
+import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, JOURS } from "./donnees.js?v=1.2.0";
+import { MEDIAS, PROVISOIRES } from "./medias.js?v=1.2.0";
+const VERSION = "1.2.0";
 const VITE = location.hostname === "localhost" ? +(new URLSearchParams(location.search).get("vite") || 1) : 1;
 const $ = (s, r = document) => r.querySelector(s);
 const TOUT = { ...EXERCICES, r1: { nom: "Respiration" } };
@@ -249,7 +249,7 @@ function accueil() {
   <section class="heros"><div class="mots"><p class="date">${maj.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }).replace(/^./, (c) => c.toUpperCase())}</p><h1>${titre}</h1><p>${sous}</p></div>
     <div class="scene">${vid(vedettes(ids)[0], 'id="vheros"')}</div><span class="legende" id="lheros">${legende(vedettes(ids)[0])}</span></section>
   <section class="zone" id="installer" ${invite ? "" : "hidden"}><div class="conseil fermable"><button class="croix" data-a="plustard" aria-label="Ne plus proposer">${I.fermer}</button><b>Gardez l’appli sous la main</b>Elle s’ouvrira même sans réseau.<button class="gros clair" data-a="installer">Installer</button></div></section>
-  ${cours ? `<section class="zone"><div class="conseil"><b>Séance en pause</b>Vous étiez à : ${cours.ou}. <button class="gros clair" style="margin-top:14px;background:#fff" data-a="oublier">Repartir de zéro</button></div></section>` : ""}
+  ${cours ? `<section class="zone"><div class="conseil"><b>Séance en pause</b>Vous étiez à : ${cours.ou}. <button class="gros clair" style="margin-top:14px" data-a="oublier">Repartir de zéro</button></div></section>` : ""}
   <section class="zone"><h2>Cette semaine</h2><ul class="semaine">${[...Array(7)].map((_, i) => {
     const d = plus(lundi, i), f = jourFait(d);
     return `<li class="${f ? "fait" : jours[d.getDay()] ? "prevu" : ""} ${cle(d) === cle(maj) ? "jour" : ""}" aria-label="${JOURS[d.getDay()]}${f ? ", fait" : jours[d.getDay()] ? ", séance prévue" : ""}"><span>${JOURS[d.getDay()].slice(0, 3)}</span><i>${f ? I.ok : d.getDate()}</i></li>`;
