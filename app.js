@@ -1,7 +1,7 @@
 var _a, _b, _c;
-import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, JOURS } from "./donnees.js?v=1.4.5";
-import { MEDIAS, PROVISOIRES } from "./medias.js?v=1.4.5";
-const VERSION = "1.4.5";
+import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, JOURS } from "./donnees.js?v=1.4.6";
+import { MEDIAS, PROVISOIRES } from "./medias.js?v=1.4.6";
+const VERSION = "1.4.6";
 const VITE = location.hostname === "localhost" ? +(new URLSearchParams(location.search).get("vite") || 1) : 1;
 const $ = (s, r = document) => r.querySelector(s);
 const TOUT = { ...EXERCICES, r1: { nom: "Respiration" } };
@@ -965,12 +965,14 @@ document.addEventListener("visibilitychange", () => {
 let jourAffiche = cle(/* @__PURE__ */ new Date());
 const APK = /Android/.test(navigator.userAgent) && !/ElastiqueApp/.test(navigator.userAgent) && !matchMedia("(display-mode: standalone)").matches;
 function proposeApk() {
+  var _a2;
   if (!APK || memo.lire("vuApk", 0) || vue.p !== "accueil" || enSeance() || !$("#voile").hidden) return;
   const vu = () => memo.ecrire("vuApk", 1);
   feuille(`<h2>Installer Élastique</h2><p>L’appli s’ouvrira en plein écran, même sans réseau, avec un rappel les jours de séance.</p><div class="pile"><button class="gros" data-a="oui">Installer l’appli</button><button class="gros clair" data-a="fermer">Continuer dans le navigateur</button></div>`, { oui() {
     vu();
     installeApk();
   }, fermer: vu });
+  (_a2 = document.activeElement) == null ? void 0 : _a2.blur();
 }
 function installeApk() {
   const a = document.createElement("a");
