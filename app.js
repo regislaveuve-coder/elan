@@ -1,7 +1,7 @@
 var _a, _b;
-import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, JOURS } from "./donnees.js?v=1.4.1";
-import { MEDIAS, PROVISOIRES } from "./medias.js?v=1.4.1";
-const VERSION = "1.4.1";
+import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, JOURS } from "./donnees.js?v=1.4.2";
+import { MEDIAS, PROVISOIRES } from "./medias.js?v=1.4.2";
+const VERSION = "1.4.2";
 const VITE = location.hostname === "localhost" ? +(new URLSearchParams(location.search).get("vite") || 1) : 1;
 const $ = (s, r = document) => r.querySelector(s);
 const TOUT = { ...EXERCICES, r1: { nom: "Respiration" } };
@@ -383,6 +383,7 @@ function defile() {
     n = (n + 1) % ids.length;
     v.style.opacity = 0;
     setTimeout(() => {
+      if (!v.isConnected) return;
       v.poster = image(ids[n] + "a");
       v.src = video(ids[n]);
       joue(v);
