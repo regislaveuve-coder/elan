@@ -1,7 +1,7 @@
-var _a, _b;
-import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, JOURS } from "./donnees.js?v=1.4.3";
-import { MEDIAS, PROVISOIRES } from "./medias.js?v=1.4.3";
-const VERSION = "1.4.3";
+var _a, _b, _c;
+import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, JOURS } from "./donnees.js?v=1.4.4";
+import { MEDIAS, PROVISOIRES } from "./medias.js?v=1.4.4";
+const VERSION = "1.4.4";
 const VITE = location.hostname === "localhost" ? +(new URLSearchParams(location.search).get("vite") || 1) : 1;
 const $ = (s, r = document) => r.querySelector(s);
 const TOUT = { ...EXERCICES, r1: { nom: "Respiration" } };
@@ -98,14 +98,14 @@ function feuille(html, actions) {
     (_a3 = avant == null ? void 0 : avant.focus) == null ? void 0 : _a3.call(avant, { preventScroll: true });
   };
   v.onclick = (e) => {
-    var _a3, _b2, _c;
+    var _a3, _b2, _c2;
     const a = (_a3 = e.target.closest("[data-a]")) == null ? void 0 : _a3.dataset.a;
     if (a) {
       ferme2();
       (_b2 = actions[a]) == null ? void 0 : _b2.call(actions);
     } else if (e.target === v) {
       ferme2();
-      (_c = actions.fermer) == null ? void 0 : _c.call(actions);
+      (_c2 = actions.fermer) == null ? void 0 : _c2.call(actions);
     }
   };
   (_a2 = $("button", v)) == null ? void 0 : _a2.focus({ preventScroll: true });
@@ -227,6 +227,7 @@ let veille;
 async function garde(oui) {
   var _a2;
   try {
+    if (window.Appareil) return window.Appareil.veille(!!oui);
     if (oui) veille = await ((_a2 = navigator.wakeLock) == null ? void 0 : _a2.request("screen"));
     else {
       await (veille == null ? void 0 : veille.release());
@@ -248,7 +249,8 @@ function accueil() {
   return `
   <section class="heros"><div class="mots"><p class="date">${maj.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }).replace(/^./, (c) => c.toUpperCase())}</p><h1>${titre}</h1><p>${sous}</p></div>
     <div class="scene">${vid(vedettes(ids)[0], 'id="vheros"')}</div><span class="legende" id="lheros">${legende(vedettes(ids)[0])}</span></section>
-  <section class="zone" id="installer" ${invite ? "" : "hidden"}><div class="conseil fermable"><button class="croix" data-a="plustard" aria-label="Ne plus proposer">${I.fermer}</button><b>Gardez l’appli sous la main</b>Elle s’ouvrira même sans réseau.<button class="gros clair" data-a="installer">Installer</button></div></section>
+  <section class="zone" id="installer" ${invite || APK && !memo.lire("sansApk", 0) ? "" : "hidden"}><div class="conseil fermable"><button class="croix" data-a="plustard" aria-label="Ne plus proposer">${I.fermer}</button><b>Gardez l’appli sous la main</b>Elle s’ouvrira même sans réseau${APK ? ", avec un rappel les jours de séance" : ""}.<button class="gros plein" data-a="installer">Installer l’appli</button></div></section>
+  ${RAPPEL && !rappel && !memo.lire("sansRappel", 0) ? `<section class="zone" id="carte-rappel"><div class="conseil fermable"><button class="croix" data-a="sansrappel" aria-label="Ne plus proposer">${I.fermer}</button><b>Un rappel les jours de séance&nbsp;?</b>Choisissez l’heure qui vous arrange.<button class="gros plein" data-a="rappel">Choisir l’heure</button></div></section>` : ""}
   ${cours ? `<section class="zone"><div class="conseil"><b>Séance en pause</b>Vous étiez à : ${cours.ou}. <button class="gros clair" style="margin-top:14px" data-a="oublier">Repartir de zéro</button></div></section>` : ""}
   <section class="zone"><h2>Cette semaine</h2><ul class="semaine">${[...Array(7)].map((_, i) => {
     const d = plus(lundi, i), f = jourFait(d);
@@ -269,8 +271,10 @@ function accueil() {
   }).join("")}</div></section>
   <section class="zone"><h2>Réglages</h2>
     <button class="reglage" data-a="son" data-son="ligne"></button>
+    ${RAPPEL ? `<button class="reglage" data-a="rappel"><span>Rappel les jours de séance</span><span id="rappel">${etatRappel()}</span></button>` : ""}
     <button class="reglage" data-a="securite"><span>Règles de sécurité</span><span>Lire</span></button>
     <div class="reglage"><span>Vidéos sans connexion</span><span id="hors">${etatHors}</span></div>
+    ${APK ? '<button class="reglage" data-a="installer"><span>Appli Android</span><span>Installer</span></button>' : ""}
     <button class="version" id="version">${I.maj}Version ${VERSION}</button></section>`;
 }
 const efforts = (id, tp = tempo) => EXERCICES[id].cotes || EXERCICES[id].plus ? Math.max(2, Math.round(TEMPOS[tp].n / 2)) : TEMPOS[tp].n;
@@ -767,6 +771,7 @@ function fin() {
     histo.push({ jour: cle(/* @__PURE__ */ new Date()), complet, min, series: S.series, exos: Object.keys(S.exos) });
     histo = histo.slice(-400);
     memo.ecrire("histo", histo);
+    majRappel();
   }
   const pr = prochaine(/* @__PURE__ */ new Date(), !complet);
   $("#seance").insertAdjacentHTML("beforeend", `<div class="final" role="dialog" aria-label="Séance terminée">${S.series ? `<div class="fete" aria-hidden="true">${[...Array(22)].map((_, k) => `<i style="--x:${k * 37 % 100}vw;--t:${k * 53 % 360}deg;--d:${k * 29 % 90 / 100}s"></i>`).join("")}</div>` : ""}<svg class="boucle" viewBox="0 0 320 170" aria-hidden="true"><path pathLength="1" d="M160 85C120 20 30 15 25 85s95 65 135 0 130-70 135 0-95 65-135 0"/>${S.series ? '<path class="coche" pathLength="1" d="M124 86l26 27 48-54"/>' : ""}</svg>
@@ -822,7 +827,7 @@ $("#seance").addEventListener("click", (e) => {
   })[b.dataset.s]) == null ? void 0 : _b2.call(_a2);
 });
 document.addEventListener("click", (e) => {
-  var _a2, _b2, _c;
+  var _a2, _b2, _c2;
   const b = e.target.closest("button");
   if (!b || b.closest("#voile")) return;
   if (b.dataset.fiche) return va({ p: "fiche", id: b.dataset.fiche }, { source: b.matches(".affiche") ? b : $(".vignette", b) });
@@ -833,6 +838,7 @@ document.addEventListener("click", (e) => {
   if (b.dataset.prog) {
     programme = b.dataset.prog;
     memo.ecrire("programme", programme);
+    majRappel();
     const y = scrollY;
     rendu(false);
     scrollTo(0, y);
@@ -862,7 +868,7 @@ document.addEventListener("click", (e) => {
   if (b.id === "version") return forceMaj();
   if (b.id === "retour") return history.back();
   if (b.id === "son") return changeSon();
-  (_c = (_b2 = {
+  (_c2 = (_b2 = {
     son: changeSon,
     solo: () => ouvre([vue.id], { solo: true }),
     commencer() {
@@ -879,23 +885,29 @@ document.addEventListener("click", (e) => {
       rendu(false);
     },
     securite: () => feuille(`<h2>Règles de sécurité</h2><ul class="liste-check">${["Chaise stable, sans roulettes, contre un mur.", "Chaussures fermées, jamais pieds nus avec l’élastique.", "Élastique sans fissure. Au moindre doute, prenez le deuxième.", "Gestes lents. On souffle pendant l’effort.", "Une douleur, un vertige : on arrête tout de suite.", "Un souci de santé ou une opération récente : demandez d’abord à votre médecin."].map((l) => `<li>${I.ok}<span>${l}</span></li>`).join("")}</ul><div class="pile"><button class="gros" data-a="ok">Compris</button></div>`, {}),
+    rappel: choixRappel,
+    sansrappel() {
+      memo.ecrire("sansRappel", 1);
+      $("#carte-rappel").hidden = true;
+    },
     plustard() {
       invite = null;
-      memo.ecrire("sansInstaller", 1);
+      memo.ecrire(APK ? "sansApk" : "sansInstaller", 1);
       $("#installer").hidden = true;
     },
     async installer() {
       var _a3;
+      if (APK) return installeApk();
       if (!invite) return;
       invite.prompt();
       await invite.userChoice;
       invite = null;
       (_a3 = $("#installer")) == null ? void 0 : _a3.setAttribute("hidden", "");
     }
-  })[b.dataset.a]) == null ? void 0 : _c.call(_b2);
+  })[b.dataset.a]) == null ? void 0 : _c2.call(_b2);
 });
 addEventListener("popstate", (e) => {
-  var _a2, _b2, _c;
+  var _a2, _b2, _c2;
   if (!$("#voile").hidden && !sortie) {
     history.pushState(enSeance() ? { seance: 1 } : { ...vue }, "");
     return $("#voile").click();
@@ -909,7 +921,7 @@ addEventListener("popstate", (e) => {
     return quitter();
   }
   if ((_b2 = e.state) == null ? void 0 : _b2.seance) return history.back();
-  const n = ((_c = e.state) == null ? void 0 : _c.p) ? e.state : { p: "accueil" };
+  const n = ((_c2 = e.state) == null ? void 0 : _c2.p) ? e.state : { p: "accueil" };
   if (n.p !== vue.p || n.id !== vue.id) va(n, { pousse: false });
 });
 document.addEventListener("visibilitychange", () => {
@@ -927,16 +939,82 @@ document.addEventListener("visibilitychange", () => {
         jourAffiche = cle(/* @__PURE__ */ new Date());
         rendu(false);
       }
+      majRappel();
       verifie();
     }
   }
 });
 let jourAffiche = cle(/* @__PURE__ */ new Date());
+const APK = /Android/.test(navigator.userAgent) && !/ElastiqueApp/.test(navigator.userAgent) && !matchMedia("(display-mode: standalone)").matches;
+function proposeApk() {
+  if (!APK || memo.lire("vuApk", 0) || vue.p !== "accueil" || enSeance() || !$("#voile").hidden) return;
+  const vu = () => memo.ecrire("vuApk", 1);
+  feuille(`<h2>Installer Élastique</h2><p>L’appli s’ouvrira en plein écran, même sans réseau, avec un rappel les jours de séance.</p><div class="pile"><button class="gros" data-a="oui">Installer l’appli</button><button class="gros clair" data-a="fermer">Continuer dans le navigateur</button></div>`, { oui() {
+    vu();
+    installeApk();
+  }, fermer: vu });
+}
+function installeApk() {
+  const a = document.createElement("a");
+  a.href = "elastique.apk";
+  a.download = "elastique.apk";
+  document.body.append(a);
+  a.click();
+  a.remove();
+  feuille(`<h2>L’appli se télécharge</h2><ol class="etapes" style="margin:16px 0"><li><span>Ouvrez le fichier <b>elastique.apk</b> téléchargé.</span></li><li><span>Si Android le demande, autorisez votre navigateur à installer des applis.</span></li><li><span>Touchez <b>Installer</b>, puis ouvrez <b>Élastique</b>.</span></li></ol><div class="pile"><button class="gros" data-a="ok">Compris</button></div>`, {});
+}
+const RAPPEL = !!((_b = window.Appareil) == null ? void 0 : _b.rappel);
+let rappel = memo.lire("rappel", null);
+const heure = (r) => `${r.h} h${r.m ? " " + String(r.m).padStart(2, "0") : ""}`;
+const etatRappel = () => !rappel ? "Non" : window.Appareil.notifs() ? heure(rappel) : "Bloqué";
+function majRappel() {
+  if (!RAPPEL) return;
+  window.Appareil.rappel(JSON.stringify({ actif: !!rappel, h: (rappel == null ? void 0 : rappel.h) || 0, m: (rappel == null ? void 0 : rappel.m) || 0, jours: Object.keys(PROGRAMMES[programme].jours).map(Number), titre: PROGRAMMES[programme].titre, fait: jourFait(/* @__PURE__ */ new Date()) ? cle(/* @__PURE__ */ new Date()) : "" }));
+  const l = $("#rappel");
+  if (l) l.textContent = etatRappel();
+}
+window.rappelAccord = (oui) => {
+  var _a2;
+  if (oui) {
+    memo.ecrire("sansRappel", 1);
+    (_a2 = $("#carte-rappel")) == null ? void 0 : _a2.setAttribute("hidden", "");
+    info(`Rappel réglé à ${heure(rappel)}, les jours de séance.`);
+  } else info("Android bloque les notifications. Autorisez-les pour Élastique dans les réglages du téléphone.", 6e3);
+  majRappel();
+};
+function choixRappel() {
+  let t = rappel ? rappel.h * 60 + rappel.m : 540;
+  feuille(`<h2>Rappel des séances</h2><p>Une notification, seulement les jours de séance.</p>
+    <div class="heure"><button class="rond" data-pas="-30" aria-label="Plus tôt">−</button><b aria-live="polite"></b><button class="rond" data-pas="30" aria-label="Plus tard">+</button></div>
+    <div class="pile"><button class="gros" data-a="oui">${rappel ? "Garder cette heure" : "Activer le rappel"}</button>${rappel ? '<button class="gros clair" data-a="non">Ne plus me rappeler</button>' : '<button class="gros clair" data-a="fermer">Pas maintenant</button>'}</div>`, {
+    oui() {
+      rappel = { h: Math.floor(t / 60), m: t % 60 };
+      memo.ecrire("rappel", rappel);
+      window.Appareil.demandeNotifs();
+    },
+    non() {
+      rappel = null;
+      memo.ecrire("rappel", null);
+      majRappel();
+      info("Rappel désactivé.");
+    }
+  });
+  const b = $(".heure b"), montre = () => {
+    b.textContent = heure({ h: Math.floor(t / 60), m: t % 60 });
+  };
+  montre();
+  document.querySelectorAll(".heure [data-pas]").forEach((x) => {
+    x.onclick = () => {
+      t = Math.min(1290, Math.max(360, t + +x.dataset.pas));
+      montre();
+    };
+  });
+}
 let invite = null, etatHors = "En attente", reg = null, attente = null;
 addEventListener("beforeinstallprompt", (e) => {
   var _a2;
   e.preventDefault();
-  if (memo.lire("sansInstaller", 0)) return;
+  if (APK || memo.lire("sansInstaller", 0)) return;
   invite = e;
   (_a2 = $("#installer")) == null ? void 0 : _a2.removeAttribute("hidden");
 });
@@ -1051,10 +1129,12 @@ async function appliqueMaj() {
 window.elanPret = true;
 $("#retour").innerHTML = I.retour;
 $("#son").dataset.son = "rond";
-vue = ((_b = history.state) == null ? void 0 : _b.p) ? history.state : { p: "accueil" };
+vue = ((_c = history.state) == null ? void 0 : _c.p) ? history.state : { p: "accueil" };
 if (vue.p === "fiche" && !EXERCICES[vue.id]) vue = { p: "accueil" };
 history.replaceState({ ...vue }, "");
 rendu();
+majRappel();
+setTimeout(proposeApk, 900);
 if (sessionStorage.getItem("elan.maj") === VERSION) {
   sessionStorage.removeItem("elan.maj");
   info(`Appli à jour, version ${VERSION}.`);

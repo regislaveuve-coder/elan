@@ -11,10 +11,14 @@
 <meta name="google" content="notranslate">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
+<script>
+// Android, dans le navigateur : on retire la fiche « web app », sinon Chrome l'installe à la place de l'APK. L'ancienne web app déjà installée la garde.
+if (/Android/.test(navigator.userAgent) && !matchMedia('(display-mode: standalone)').matches) document.querySelector('link[rel=manifest]').remove();
+</script>
 <link rel="icon" href="icones/icone-192.png">
 <link rel="apple-touch-icon" href="icones/icone-192.png">
 <link rel="preload" href="font/lexend.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css?v=1.4.3">
+<link rel="stylesheet" href="app.css?v=1.4.4">
 </head>
 <body>
 <header id="tete"><div class="fond"></div><button id="retour" class="rond" aria-label="Retour" hidden></button><strong id="titre">Élastique</strong><button id="son" class="rond" aria-label="Son"></button></header>
@@ -23,7 +27,7 @@
 <section id="seance" hidden aria-label="Séance en cours"></section>
 <div id="voile" hidden></div>
 <div id="info" role="status" aria-live="polite"></div>
-<script nomodule>window.elanPret = true; document.getElementById('page').innerHTML = '<div style="padding:110px 24px"><h1>Chrome est trop ancien</h1><p style="margin-top:16px">Ouvrez le Play Store, cherchez « Chrome », puis touchez « Mettre à jour ». Revenez ensuite ici.</p></div>';</script>
+<script nomodule>window.elanPret = true; document.getElementById('page').innerHTML = '<div style="padding:110px 24px"><h1>Chrome est trop ancien</h1><p style="margin-top:16px">Ouvrez le Play Store, cherchez « Chrome », puis touchez « Mettre à jour ». Faites pareil avec « Android System WebView ». Revenez ensuite ici.</p></div>';</script>
 <noscript>Cette application a besoin de JavaScript.</noscript>
 <script>
 // Filet de secours : si l'appli ne démarre pas (version abîmée), on efface la copie locale et on reprend celle du site.
@@ -40,6 +44,6 @@ setTimeout(async function () {
   location.reload();
 }, 8000);
 </script>
-<script type="module" src="app.js?v=1.4.3"></script>
+<script type="module" src="app.js?v=1.4.4"></script>
 </body>
 </html>
