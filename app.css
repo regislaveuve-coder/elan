@@ -396,6 +396,10 @@ video {
 .choix [aria-pressed=true] span {
   color: #e4e5fb;
 }
+.choix:not(.trois) button:last-child:nth-child(odd) {
+  grid-column: 1/-1;
+  min-height: 72px;
+}
 .choix.trois {
   grid-template-columns: repeat(3, 1fr);
   margin-top: 10px;
@@ -558,6 +562,26 @@ li + li > .ligne {
   background: rgb(255 255 255/.16);
   padding: 8px 14px;
   border-radius: 99px;
+}
+.sauts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 18px;
+}
+.sauts button {
+  min-height: 56px;
+  border-radius: 99px;
+  background: var(--bande-pale);
+  color: var(--sur-pale);
+  font-weight: 650;
+  transition: transform .25s var(--ressort);
+}
+.sauts button:active {
+  transform: scale(.95);
+}
+.titre-page[id] {
+  padding-top: 38px;
 }
 .fiche .scene {
   aspect-ratio: 3/3.7;
@@ -1070,6 +1094,13 @@ li + li > .ligne {
   justify-content: space-between;
   align-items: center;
   gap: 14px;
+}
+.rang > div:first-child {
+  min-width: 0;
+}
+.rang > b,
+.rang > .anneau {
+  flex: none;
 }
 @keyframes bond {
   from {

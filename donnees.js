@@ -112,13 +112,100 @@ export const EXERCICES = {
     erreur: "Buste penché en avant, tête basse, visage crispé.",
     astuce: "Les pieds ne bougent pas, seuls les genoux s’ouvrent."
   },
-  // Pour aller plus loin : au sol.
+  // Debout.
+  ex9: {
+    nom: "Squat",
+    zone: "Cuisses et fessiers",
+    bienfait: "Pour se lever et monter les escaliers",
+    poignees: true,
+    lieu: "debout",
+    montage: [
+      "Glissez les deux poignées sur l’élastique.",
+      "Debout, passez un seul brin sous les deux chaussures, pieds écartés de la largeur des épaules.",
+      "Une poignée devant chaque épaule, coudes pliés. L’autre brin reste devant la poitrine."
+    ],
+    geste: [
+      "Descendez les hanches vers l’arrière, comme pour vous asseoir.",
+      "Talons au sol, genoux dans l’axe des pieds.",
+      "Remontez en poussant dans les talons."
+    ],
+    bon: "Dos droit, talons au sol.",
+    erreur: "Genoux qui rentrent, dos rond, tête basse.",
+    sans: "Sans poignées : tenez l’élastique dans vos poings, devant les épaules.",
+    astuce: "L’élastique passe bien au milieu des semelles, pour ne pas s’échapper."
+  },
+  ex10: {
+    nom: "Soulevé de terre",
+    zone: "Dos, fessiers et cuisses",
+    bienfait: "Pour ramasser un objet en gardant le dos droit",
+    poignees: true,
+    lieu: "debout",
+    montage: [
+      "Glissez les deux poignées sur l’élastique.",
+      "Debout, passez un seul brin sous les deux chaussures, pieds écartés de la largeur du bassin.",
+      "Une poignée dans chaque main, bras tendus. L’autre brin pend entre les mains."
+    ],
+    geste: [
+      "Penchez-vous en poussant les hanches en arrière, dos bien plat.",
+      "Redressez-vous en serrant les fessiers.",
+      "Les bras restent tendus, les poignées près des jambes."
+    ],
+    bon: "Dos plat, hanches en arrière.",
+    erreur: "Dos rond, jambes raides, tête basse.",
+    sans: "Sans poignées : prenez l’élastique à pleine main, un tour autour de chaque paume.",
+    astuce: "Trop facile ? Écartez un peu plus les pieds pour tendre l’élastique."
+  },
+  ex11: {
+    nom: "Tirage buste penché",
+    zone: "Haut du dos et bras",
+    bienfait: "Pour un dos solide",
+    poignees: true,
+    lieu: "debout",
+    montage: [
+      "Glissez les deux poignées sur l’élastique.",
+      "Debout, passez un seul brin sous les deux chaussures, pieds écartés de la largeur du bassin.",
+      "Une poignée dans chaque main. Pliez les genoux et penchez le buste, dos plat, bras tendus vers le bas."
+    ],
+    geste: [
+      "Tirez les coudes vers l’arrière, le long du corps.",
+      "Serrez les omoplates une seconde.",
+      "Redescendez lentement, sans bouger le dos."
+    ],
+    bon: "Dos plat, coudes le long du corps.",
+    erreur: "Dos rond, épaules remontées, tête basse.",
+    sans: "Sans poignées : prenez l’élastique à pleine main, un tour autour de chaque paume.",
+    astuce: "Le buste ne bouge pas, seuls les bras travaillent."
+  },
+  ex13: {
+    nom: "Extension des triceps",
+    zone: "Arrière des bras",
+    bienfait: "Pour pousser et attraper en hauteur",
+    poignees: false,
+    lieu: "debout",
+    cotes: true,
+    bras: true,
+    montage: [
+      "Pas de poignées pour cet exercice.",
+      "Debout, tenez un bout de la boucle derrière la tête, coude vers le plafond.",
+      "L’autre main attrape l’autre bout dans le bas du dos, et ne bouge plus."
+    ],
+    geste: [
+      "Tendez le bras vers le plafond, sans bloquer le coude.",
+      "Le coude reste près de l’oreille.",
+      "Redescendez lentement derrière la tête."
+    ],
+    bon: "Corps droit, coude près de l’oreille.",
+    erreur: "Coude qui s’écarte loin de la tête, tête en avant.",
+    astuce: "Trop dur ? Remontez un peu la main du bas."
+  },
+  // Au sol.
   ex7: {
     nom: "Pompes avec élastique",
     zone: "Poitrine, bras et gainage",
     bienfait: "Pour garder de la force dans le haut du corps",
     poignees: false,
     plus: true,
+    lieu: "sol",
     montage: [
       "Pas de poignées pour cet exercice.",
       "À genoux, passez l’élastique dans votre dos, à plat sur les omoplates.",
@@ -140,6 +227,7 @@ export const EXERCICES = {
     bienfait: "Pour apprendre le geste, ou finir quand ça devient dur",
     poignees: false,
     plus: true,
+    lieu: "sol",
     montage: [
       "Pas de poignées pour cet exercice.",
       "À genoux, passez l’élastique dans votre dos, à plat sur les omoplates.",
@@ -154,6 +242,27 @@ export const EXERCICES = {
     bon: "Corps droit jusqu’aux genoux.",
     erreur: "Fesses en l’air, dos rond, tête basse.",
     astuce: "Mettez un tapis ou une serviette pliée sous les genoux."
+  },
+  ex12: {
+    nom: "Pont fessier",
+    zone: "Fessiers et arrière des cuisses",
+    bienfait: "Pour des hanches solides",
+    poignees: false,
+    lieu: "sol",
+    montage: [
+      "Pas de poignées pour cet exercice.",
+      "Allongez-vous sur un tapis, genoux pliés, pieds à plat.",
+      "Posez l’élastique en travers des hanches.",
+      "Glissez une main dans chaque bout de la boucle, puis plaquez les paumes au sol, de chaque côté."
+    ],
+    geste: [
+      "Montez le bassin en serrant les fessiers.",
+      "Arrêtez-vous quand le corps est droit des épaules aux genoux.",
+      "Redescendez lentement."
+    ],
+    bon: "Corps droit des épaules aux genoux.",
+    erreur: "Bassin trop haut, dos cambré, talons décollés.",
+    astuce: "Trop facile ? Restez deux secondes en haut."
   }
 };
 export const ECHAUFFEMENT = [
@@ -164,12 +273,20 @@ export const ECHAUFFEMENT = [
 export const PROGRAMMES = {
   complet: {
     nom: "Complet",
-    resume: "2 séances par semaine",
+    titre: "Séance complète",
+    resume: "Assis, 2 séances par semaine",
     jours: { 2: ["ex5", "ex6", "ex1", "ex2", "ex3", "ex4"], 5: ["ex5", "ex6", "ex1", "ex2", "ex3", "ex4"] }
+  },
+  debout: {
+    nom: "Debout",
+    titre: "Séance debout",
+    resume: "Debout et au sol, 2 séances par semaine",
+    jours: { 2: ["ex11", "ex9", "ex10", "ex13", "ex12"], 5: ["ex11", "ex9", "ex10", "ex13", "ex12"] }
   },
   doux: {
     nom: "Séances courtes",
-    resume: "3 petites séances par semaine",
+    titre: "Séance courte",
+    resume: "Assis, 3 par semaine",
     jours: { 1: ["ex1", "ex2"], 3: ["ex5", "ex6"], 5: ["ex3", "ex4"] }
   }
 };
