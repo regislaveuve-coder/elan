@@ -1,7 +1,7 @@
 var _a, _b;
-import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, JOURS } from "./donnees.js?v=1.4.0";
-import { MEDIAS, PROVISOIRES } from "./medias.js?v=1.4.0";
-const VERSION = "1.4.0";
+import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, JOURS } from "./donnees.js?v=1.4.1";
+import { MEDIAS, PROVISOIRES } from "./medias.js?v=1.4.1";
+const VERSION = "1.4.1";
 const VITE = location.hostname === "localhost" ? +(new URLSearchParams(location.search).get("vite") || 1) : 1;
 const $ = (s, r = document) => r.querySelector(s);
 const TOUT = { ...EXERCICES, r1: { nom: "Respiration" } };
@@ -568,6 +568,7 @@ function etape() {
   if (x.t === "work" || x.t === "temps") {
     tais();
     depart();
+    $("#info").classList.remove("vu");
   }
   const cmd = (g, d) => `<div class="commandes"><button data-s="saute">${g}</button><button class="pause" data-s="pause" aria-label="Pause">${I.pause}</button><button data-s="aide">${d}</button></div>`;
   const anneau = `<div class="anneau"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle cx="60" cy="60" r="54"/></svg><b id="reste"></b></div>`;

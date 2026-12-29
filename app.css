@@ -1838,6 +1838,13 @@ li + li > .ligne {
   }
 }
 @media (max-width: 372px) {
+  .chrono .tour {
+    font-size: 1.0625rem;
+  }
+  .chrono .tour span {
+    margin-left: 6px;
+    padding: 1px 8px;
+  }
   #dock:not(.seul) .gros svg {
     display: none;
   }
@@ -1879,10 +1886,11 @@ li + li > .ligne {
   }
   .cadran .nom em {
     display: inline-block;
-    margin: 0 0 0 8px;
+    margin: 4px 4px 0;
     padding: 0 11px;
   }
   .cadran b {
+    font-size: 24vh;
     font-size: min(52vw, 24vh);
   }
 }
@@ -1940,7 +1948,7 @@ li + li > .ligne {
   }
   .cadran .nom em {
     display: inline-block;
-    margin: 0 0 0 8px;
+    margin: 0 4px;
   }
   .inst .rang b {
     font-size: 4.5rem;
