@@ -2067,3 +2067,53 @@ li + li > .ligne {
     -webkit-mask: none;
   }
 }
+@media (max-width: 350px) {
+  #dock:not(.seul) {
+    grid-template-columns: 76px 1fr 76px;
+    gap: 4px;
+    padding: 6px;
+  }
+  #dock .pastille {
+    top: 6px;
+    right: 6px;
+    bottom: 6px;
+    left: 6px;
+    -webkit-clip-path: inset(0 calc(100% - 76px) 0 0 round 40px);
+    clip-path: inset(0 calc(100% - 76px) 0 0 round 40px);
+  }
+  #dock[data-p=exos] .pastille {
+    -webkit-clip-path: inset(0 0 0 calc(100% - 76px) round 40px);
+    clip-path: inset(0 0 0 calc(100% - 76px) round 40px);
+  }
+  #dock .onglet {
+    font-size: 15px;
+  }
+  #dock .onglet[data-p=exos] {
+    font-size: 14.5px;
+  }
+  .choix.trois button {
+    padding: 12px 9px;
+  }
+  .choix.trois b {
+    font-size: 1.05rem;
+    letter-spacing: -.02em;
+  }
+}
+@media (max-height: 700px) {
+  .final {
+    align-content: start;
+    gap: 16px;
+  }
+  .final .boucle {
+    height: 100px;
+  }
+  .final h1 {
+    font-size: 2.6rem;
+  }
+}
+@media (orientation: landscape) and (min-width: 640px) {
+  #seance:not(.sifflet) .hautbar {
+    right: 48.8%;
+    right: max(48.8%, 330px);
+  }
+}

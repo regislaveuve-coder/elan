@@ -1,7 +1,7 @@
 var _a, _b, _c;
-import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, JOURS } from "./donnees.js?v=1.4.6";
-import { MEDIAS, PROVISOIRES } from "./medias.js?v=1.4.6";
-const VERSION = "1.4.6";
+import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, JOURS } from "./donnees.js?v=1.4.7";
+import { MEDIAS, PROVISOIRES } from "./medias.js?v=1.4.7";
+const VERSION = "1.4.7";
 const VITE = location.hostname === "localhost" ? +(new URLSearchParams(location.search).get("vite") || 1) : 1;
 const $ = (s, r = document) => r.querySelector(s);
 const TOUT = { ...EXERCICES, r1: { nom: "Respiration" } };
@@ -40,6 +40,8 @@ if (!TEMPOS[tempo]) tempo = "doux";
 let sonMode = memo.lire("sons", "voix");
 if (!["voix", "bips", "muet"].includes(sonMode)) sonMode = "voix";
 let histo = memo.lire("histo", []);
+if (!Array.isArray(histo)) histo = [];
+histo = histo.filter((h) => h == null ? void 0 : h.jour);
 const cle = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const plus = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const jourFait = (d) => histo.some((h) => h.jour === cle(d) && h.complet);
@@ -112,6 +114,12 @@ function feuille(html, actions) {
   return ferme2;
 }
 let audio;
+const dortSon = () => {
+  try {
+    audio == null ? void 0 : audio.suspend();
+  } catch {
+  }
+};
 function reveilleSon() {
   try {
     audio != null ? audio : audio = new (window.AudioContext || window.webkitAudioContext)();
@@ -163,7 +171,7 @@ function sonne(k, vol = 1) {
 }
 const siffle = (k) => {
   if (sonMode === "muet" || !audio) return;
-  if (sons[k]) sonne(k);
+  if (sons[k]) sonne(k, k === "depart" ? 0.6 : 1);
   else bip(k === "depart" ? 2100 : 1270, k === "depart" ? 2100 : 1270, 0.5, 0.3);
 };
 const top321 = () => {
@@ -379,7 +387,7 @@ const legende = (id) => {
   return (n ? quand(n).replace(/^./, (c) => c.toUpperCase()) + " : " : "") + TOUT[id].nom;
 };
 function defile() {
-  const ids = vedettes(prochaine().ids);
+  const ids = vedettes(prochaine().ids.slice(0, TEMPOS[tempo].max));
   let n = 0;
   minuterieHeros = setInterval(() => {
     const v = $("#vheros");
@@ -484,7 +492,7 @@ function construit(ids, solo, tp = tempo) {
 }
 function seanceEnCours() {
   const c = memo.lire("cours", null);
-  return (c == null ? void 0 : c.st) === "sifflet" && Date.now() - c.quand < 3 * 36e5 && c.i > 0 ? c : null;
+  return (c == null ? void 0 : c.st) === "sifflet" && Array.isArray(c.ids) && c.ids.length && c.ids.every((id) => EXERCICES[id]) && Date.now() - c.quand < 3 * 36e5 && c.i > 0 ? c : null;
 }
 function ouvre(ids, { solo = false, i = 0, stats, tp = tempo } = {}) {
   var _a2;
@@ -515,6 +523,7 @@ function ouvre(ids, { solo = false, i = 0, stats, tp = tempo } = {}) {
   garde(true);
   majSon();
   etape();
+  majRappel();
   dernier = performance.now();
   cancelAnimationFrame(boucle);
   boucle = requestAnimationFrame(tic);
@@ -531,6 +540,8 @@ function ferme() {
   $("#page").inert = $("#tete").inert = $("#dock").inert = false;
   $("#voile").hidden = true;
   rendu(false);
+  majRappel();
+  dortSon();
   appliqueMaj();
 }
 const E = () => S.e[S.i];
@@ -943,6 +954,7 @@ addEventListener("popstate", (e) => {
 });
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
+    dortSon();
     if (enSeance() && S && !S.pause) {
       pause(true);
       sauve();
@@ -987,9 +999,14 @@ const RAPPEL = !!((_b = window.Appareil) == null ? void 0 : _b.rappel);
 let rappel = memo.lire("rappel", null);
 const heure = (r) => `${r.h} h${r.m ? " " + String(r.m).padStart(2, "0") : ""}`;
 const etatRappel = () => !rappel ? "Non" : window.Appareil.notifs() ? heure(rappel) : "Bloqué";
+function sansSonner() {
+  const auj = /* @__PURE__ */ new Date(), jours = joursDe();
+  for (const d of [auj, plus(auj, 1)]) if (jours[d.getDay()] && (jourFait(d) || programme !== "doux" && jourFait(plus(d, -1)) || d === auj && enSeance() && S && !S.solo)) return cle(d);
+  return "";
+}
 function majRappel() {
   if (!RAPPEL) return;
-  window.Appareil.rappel(JSON.stringify({ actif: !!rappel, h: (rappel == null ? void 0 : rappel.h) || 0, m: (rappel == null ? void 0 : rappel.m) || 0, jours: Object.keys(PROGRAMMES[programme].jours).map(Number), titre: PROGRAMMES[programme].titre, fait: jourFait(/* @__PURE__ */ new Date()) ? cle(/* @__PURE__ */ new Date()) : "" }));
+  window.Appareil.rappel(JSON.stringify({ actif: !!rappel, h: (rappel == null ? void 0 : rappel.h) || 0, m: (rappel == null ? void 0 : rappel.m) || 0, jours: Object.keys(PROGRAMMES[programme].jours).map(Number), titre: PROGRAMMES[programme].titre, fait: sansSonner() }));
   const l = $("#rappel");
   if (l) l.textContent = etatRappel();
 }
@@ -1049,7 +1066,17 @@ const hors = (t) => {
   const h = $("#hors");
   if (h) h.textContent = t;
 };
+let enregistre = false;
 async function gardeVideos() {
+  if (enregistre) return;
+  enregistre = true;
+  try {
+    await gardeTout();
+  } finally {
+    enregistre = false;
+  }
+}
+async function gardeTout() {
   var _a2, _b2;
   if (!("caches" in window)) return hors("Non disponible");
   const c = await caches.open("elan-medias"), l = Object.values(MEDIAS);
@@ -1153,6 +1180,7 @@ vue = ((_c = history.state) == null ? void 0 : _c.p) ? history.state : { p: "acc
 if (vue.p === "fiche" && !EXERCICES[vue.id]) vue = { p: "accueil" };
 history.replaceState({ ...vue }, "");
 rendu();
+garde(false);
 majRappel();
 eveil();
 setTimeout(proposeApk, 900);
