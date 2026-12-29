@@ -1040,9 +1040,9 @@ li + li > .ligne {
 }
 .fil i {
   flex: 1;
-  height: 8px;
+  height: 10px;
   border-radius: 9px;
-  background: rgb(21 22 58/.17);
+  background: rgb(21 22 58/.32);
   overflow: hidden;
 }
 .fil i::after {
@@ -1302,13 +1302,20 @@ li + li > .ligne {
 .chrono .bond {
   animation: bond .4s var(--ressort);
 }
-.cadran .sous {
-  font-size: 2.1rem;
-  line-height: 1.2;
-  font-weight: 650;
+.cadran .nom {
+  font-size: 1.75rem;
+  line-height: 1.15;
+  font-weight: 700;
+  text-wrap: balance;
 }
-.rest .cadran .sous {
-  font-size: 1.25rem;
+.cadran .nom em {
+  display: table;
+  margin: 6px auto 0;
+  padding: 2px 16px;
+  border-radius: 99px;
+  background: #fff;
+  color: var(--fond);
+  font-style: normal;
 }
 .cycles {
   display: flex;
@@ -1867,8 +1874,16 @@ li + li > .ligne {
     width: 32px;
     height: 32px;
   }
-  .cadran .sous {
+  .cadran .nom {
     font-size: 1.4rem;
+  }
+  .cadran .nom em {
+    display: inline-block;
+    margin: 0 0 0 8px;
+    padding: 0 11px;
+  }
+  .cadran b {
+    font-size: min(52vw, 24vh);
   }
 }
 @media (max-height: 580px) and (orientation: portrait) {
@@ -1879,11 +1894,8 @@ li + li > .ligne {
   .chrono #mot {
     font-size: 1.5rem;
   }
-  .cadran .sous {
+  .cadran .nom {
     font-size: 1.2rem;
-  }
-  .rest .cadran .sous {
-    font-size: 1.1rem;
   }
   .chrono {
     padding-top: 10px;
@@ -1923,8 +1935,12 @@ li + li > .ligne {
     right: 58.3%;
   }
   .cadran b {
-    font-size: 36vh;
-    font-size: min(30vw, 36vh);
+    font-size: 27vh;
+    font-size: min(27vw, 27vh);
+  }
+  .cadran .nom em {
+    display: inline-block;
+    margin: 0 0 0 8px;
   }
   .inst .rang b {
     font-size: 4.5rem;

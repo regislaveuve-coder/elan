@@ -1,7 +1,7 @@
 var _a, _b;
-import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, JOURS } from "./donnees.js?v=1.3.0";
-import { MEDIAS, PROVISOIRES } from "./medias.js?v=1.3.0";
-const VERSION = "1.3.0";
+import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, JOURS } from "./donnees.js?v=1.4.0";
+import { MEDIAS, PROVISOIRES } from "./medias.js?v=1.4.0";
+const VERSION = "1.4.0";
 const VITE = location.hostname === "localhost" ? +(new URLSearchParams(location.search).get("vite") || 1) : 1;
 const $ = (s, r = document) => r.querySelector(s);
 const TOUT = { ...EXERCICES, r1: { nom: "Respiration" } };
@@ -554,7 +554,7 @@ function etape() {
   pan.className = chr ? "chrono " + x.t : "panneau";
   document.querySelectorAll(".fil i").forEach((b, k) => b.style.setProperty("--v", k < x.g ? 1 : k > x.g ? 0 : part(x)));
   if (x.t === "fin") return fin();
-  const membre = (ex == null ? void 0 : ex.bras) ? "bras" : "jambe", cote = x.c ? `, ${membre} ${x.c}` : "", demo = x.t === "verif" ? "r1" : x.id;
+  const membre = (ex == null ? void 0 : ex.bras) ? "bras" : "jambe", demo = x.t === "verif" ? "r1" : x.id;
   source(v, demo);
   v.classList.toggle("miroir", x.c === ((ex == null ? void 0 : ex.bras) ? "gauche" : "droite"));
   v.playbackRate = x.t === "calme" ? 0.5 : 1;
@@ -571,12 +571,13 @@ function etape() {
   }
   const cmd = (g, d) => `<div class="commandes"><button data-s="saute">${g}</button><button class="pause" data-s="pause" aria-label="Pause">${I.pause}</button><button data-s="aide">${d}</button></div>`;
   const anneau = `<div class="anneau"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle cx="60" cy="60" r="54"/></svg><b id="reste"></b></div>`;
-  const cadran = (sous) => `<button class="cadran" data-s="pause" aria-label="Pause ou reprise"><span id="mot">${x.t === "work" ? "Effort" : "Repos"}</span><b id="reste">${x.d}</b><span class="sous" id="ordre">${sous}</span></button>`;
+  const qui = `<span class="nom">${ex == null ? void 0 : ex.nom}${x.c ? `<em>${ex.bras ? "Bras" : "Jambe"} ${x.c}</em>` : ""}</span>`;
+  const cadran = () => `<button class="cadran" data-s="pause" aria-label="Pause ou reprise"><span id="mot">${x.t === "work" ? "Effort" : "Repos"}</span><b id="reste">${x.d}</b>${qui}</button>`;
   const cycles = () => `<div class="cycles" aria-hidden="true">${S.e.filter((y) => y.g === x.g && y.c === x.c && y.t !== "inst").map((y) => `<i class="${y.t}" style="flex:${y.d} 1 0%;--v:${S.e.indexOf(y) < S.i ? 1 : 0}" ${y === x ? 'id="part"' : ""}></i>`).join("")}</div>`;
   const P = {
     inst: () => `<div class="rang"><div><span id="mot">${x.change ? `Changez de ${membre}` : "Installez-vous"}</span><h2>${ex.nom}${x.c ? `<br><small>${ex.bras ? "Bras" : "Jambe"} ${x.c}</small>` : ""}</h2></div><b id="reste">${x.d}</b></div><ol class="etapes">${(x.change ? ex.montage.slice(1) : ex.montage).map((m, k) => `<li><span>${m}${ex.poignees && !x.change && !k ? ' <button class="voir" data-s="aide">Voir la photo</button>' : ""}</span></li>`).join("")}</ol><div class="commandes"><button data-s="plus">+ 15 s</button><button class="pause" data-s="pause" aria-label="Pause">${I.pause}</button><button data-s="vite">Je suis prêt</button></div>`,
-    work: () => `${cadran(`${x.s} sur ${x.tours}`)}${cycles()}<p class="tour">${ex.nom}${cote}<span id="total"></span></p>${cmd("Passer", "Montage")}`,
-    rest: () => `${cadran(`Ensuite : tour ${x.s + 1} sur ${x.tours}`)}${cycles()}<p class="tour">${ex.nom}${cote}<span id="total"></span></p>${cmd("Passer", "+ 15 s")}`,
+    work: () => `${cadran()}${cycles()}<p class="tour">Tour ${x.s} sur ${x.tours}<span id="total"></span></p>${cmd("Passer", "Montage")}`,
+    rest: () => `${cadran()}${cycles()}<p class="tour">Ensuite : tour ${x.s + 1} sur ${x.tours}<span id="total"></span></p>${cmd("Passer", "+ 15 s")}`,
     verif: () => `<h2>On vérifie, puis on y va</h2><ul class="liste-check">${["Chaise stable, sans roulettes, contre un mur", "Chaussures fermées aux pieds", "Un verre d’eau à portée de main", "Élastique en bon état, sans fissure"].map((l) => `<li>${I.ok}<span>${l}</span></li>`).join("")}</ul><div class="pile"><button class="gros" data-s="suite">Je suis prêt</button></div>`,
     temps: () => `<div class="rang"><div><p class="petit">Échauffement</p><h2>${TOUT[x.id].nom}</h2></div>${anneau}</div><p style="margin:8px 0 16px">${TOUT[x.id].consigne}</p>${cmd("Passer", "+ 15 s")}`,
     calme: () => `<div class="rang"><div><p class="petit">Pour finir</p><h2 id="ordre"></h2></div>${anneau}</div><p style="margin:8px 0 16px">Respirez lentement. Buvez un verre d’eau après.</p>${cmd("Passer", "+ 15 s")}`
@@ -767,7 +768,7 @@ function fin() {
   }
   const pr = prochaine(/* @__PURE__ */ new Date(), !complet);
   $("#seance").insertAdjacentHTML("beforeend", `<div class="final" role="dialog" aria-label="Séance terminée">${S.series ? `<div class="fete" aria-hidden="true">${[...Array(22)].map((_, k) => `<i style="--x:${k * 37 % 100}vw;--t:${k * 53 % 360}deg;--d:${k * 29 % 90 / 100}s"></i>`).join("")}</div>` : ""}<svg class="boucle" viewBox="0 0 320 170" aria-hidden="true"><path pathLength="1" d="M160 85C120 20 30 15 25 85s95 65 135 0 130-70 135 0-95 65-135 0"/>${S.series ? '<path class="coche" pathLength="1" d="M124 86l26 27 48-54"/>' : ""}</svg>
-    <div><h1>${S.series ? "Bravo !" : "À bientôt"}</h1><p style="margin-top:8px">${complet ? "Séance terminée. " : S.series ? "C’est toujours ça de fait. " : ""}${S.solo ? "" : `Rendez-vous ${quand(pr.n)}.`}</p></div>
+    <div><h1>${S.series ? "Bravo !" : "À bientôt"}</h1><p style="margin-top:8px">${complet ? "Séance terminée. " : S.series ? "C’est toujours ça de fait. " : ""}${S.solo ? "" : pr.n ? `Rendez-vous ${quand(pr.n)}.` : "La séance complète vous attend encore aujourd’hui."}</p></div>
     ${!S.series ? "" : `<div class="chiffres"><div><b>${min}</b>minute${min > 1 ? "s" : ""}</div><div><b>${S.series}</b>tour${S.series > 1 ? "s" : ""}</div><div><b>${Math.floor((S.effort || 0) / 60)}:${String((S.effort || 0) % 60).padStart(2, "0")}</b>d’effort</div></div>`}
     ${S.series ? "<p>Pensez à boire un verre d’eau.</p>" : ""}<button class="gros" data-s="terminer">Terminer</button></div>`);
   $(".final .gros").focus({ preventScroll: true });

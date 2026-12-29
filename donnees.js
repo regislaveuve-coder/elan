@@ -2,7 +2,7 @@ export const EXERCICES = {
   ex1: {
     nom: "Tirage assis",
     zone: "Milieu du dos",
-    bienfait: "Pour se tenir droit",
+    bienfait: "Pour un dos fort et droit",
     poignees: true,
     montage: [
       "Glissez les deux poignées sur l’élastique.",
@@ -21,7 +21,7 @@ export const EXERCICES = {
   ex2: {
     nom: "Poussée avant",
     zone: "Poitrine et bras",
-    bienfait: "Pour se relever d’un fauteuil",
+    bienfait: "Pour pousser plus fort",
     poignees: true,
     montage: [
       "Glissez les deux poignées sur l’élastique.",
@@ -40,7 +40,7 @@ export const EXERCICES = {
   ex3: {
     nom: "Flexion des bras",
     zone: "Biceps",
-    bienfait: "Pour porter les courses",
+    bienfait: "Pour des bras plus forts",
     poignees: true,
     montage: [
       "Glissez les deux poignées sur l’élastique.",
@@ -77,7 +77,7 @@ export const EXERCICES = {
   ex5: {
     nom: "Presse de jambe",
     zone: "Cuisses",
-    bienfait: "Pour les escaliers et la marche",
+    bienfait: "Pour des cuisses solides",
     poignees: true,
     cotes: true,
     montage: [
@@ -97,7 +97,7 @@ export const EXERCICES = {
   ex6: {
     nom: "Ouverture des genoux",
     zone: "Hanches et fessiers",
-    bienfait: "Pour l’équilibre",
+    bienfait: "Pour des hanches stables",
     poignees: false,
     montage: [
       "Pas de poignées pour cet exercice.",
@@ -116,7 +116,7 @@ export const EXERCICES = {
   ex9: {
     nom: "Squat",
     zone: "Cuisses et fessiers",
-    bienfait: "Pour se lever et monter les escaliers",
+    bienfait: "Pour des jambes puissantes",
     poignees: true,
     lieu: "debout",
     montage: [
@@ -137,7 +137,7 @@ export const EXERCICES = {
   ex10: {
     nom: "Soulevé de terre",
     zone: "Dos, fessiers et cuisses",
-    bienfait: "Pour ramasser un objet en gardant le dos droit",
+    bienfait: "Pour soulever lourd en gardant le dos droit",
     poignees: true,
     lieu: "debout",
     montage: [
@@ -174,7 +174,7 @@ export const EXERCICES = {
     bon: "Dos plat, coudes le long du corps.",
     erreur: "Dos rond, épaules remontées, tête basse.",
     sans: "Sans poignées : prenez l’élastique à pleine main, un tour autour de chaque paume.",
-    astuce: "Le buste ne bouge pas, seuls les bras travaillent."
+    astuce: "Le buste ne bouge pas. Tirez avec les coudes, pas avec les mains."
   },
   ex13: {
     nom: "Extension des triceps",
@@ -196,7 +196,7 @@ export const EXERCICES = {
     ],
     bon: "Corps droit, coude près de l’oreille.",
     erreur: "Coude qui s’écarte loin de la tête, tête en avant.",
-    astuce: "Trop dur ? Remontez un peu la main du bas."
+    astuce: "Trop dur ? Gardez la même prise et montez un peu la main du bas dans le dos : l’élastique se détend."
   },
   // Au sol.
   ex7: {
@@ -219,7 +219,7 @@ export const EXERCICES = {
     ],
     bon: "Corps droit, ventre serré.",
     erreur: "Bassin qui tombe, dos creusé, tête basse.",
-    astuce: "L’élastique reste sur les omoplates, jamais sur le cou. Trop dur ? Finissez sur les genoux."
+    astuce: "L’élastique reste sur les omoplates, jamais sur le cou, et bien calé au creux du pouce. Trop dur ? Finissez sur les genoux."
   },
   ex8: {
     nom: "Pompes sur les genoux",
@@ -272,16 +272,16 @@ export const ECHAUFFEMENT = [
 ];
 export const PROGRAMMES = {
   complet: {
-    nom: "Complet",
-    titre: "Séance complète",
-    resume: "Assis, 2 séances par semaine",
+    nom: "Assis",
+    titre: "Séance assise",
+    resume: "Sur une chaise, 2 séances par semaine",
     jours: { 2: ["ex5", "ex6", "ex1", "ex2", "ex3", "ex4"], 5: ["ex5", "ex6", "ex1", "ex2", "ex3", "ex4"] }
   },
   debout: {
     nom: "Debout",
     titre: "Séance debout",
     resume: "Debout et au sol, 2 séances par semaine",
-    jours: { 2: ["ex11", "ex9", "ex10", "ex13", "ex12"], 5: ["ex11", "ex9", "ex10", "ex13", "ex12"] }
+    jours: { 2: ["ex11", "ex9", "ex10", "ex12", "ex13"], 5: ["ex11", "ex9", "ex10", "ex12", "ex13"] }
   },
   doux: {
     nom: "Séances courtes",
