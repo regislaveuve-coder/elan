@@ -222,18 +222,27 @@ video {
 .heros .scene {
   margin-top: -6px;
   aspect-ratio: 1/1.08;
-  -webkit-mask:
+}
+.heros .scene::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  pointer-events: none;
+  background:
     linear-gradient(
-      transparent,
-      #000 7%,
-      #000 88%,
-      transparent);
-  mask:
+      var(--plateau),
+      rgb(230 231 236/0) 7%,
+      rgb(230 231 236/0) 88%,
+      var(--plateau)),
     linear-gradient(
-      transparent,
-      #000 7%,
-      #000 88%,
-      transparent);
+      90deg,
+      var(--plateau) 8%,
+      rgb(230 231 236/0) 20%,
+      rgb(230 231 236/0) 80%,
+      var(--plateau) 92%);
 }
 .heros .scene video {
   display: block;
@@ -241,20 +250,6 @@ video {
   margin: 0 auto;
   object-position: 50% 50%;
   transition: opacity .35s;
-  -webkit-mask:
-    linear-gradient(
-      90deg,
-      transparent,
-      #000 14%,
-      #000 86%,
-      transparent);
-  mask:
-    linear-gradient(
-      90deg,
-      transparent,
-      #000 14%,
-      #000 86%,
-      transparent);
 }
 .heros .legende {
   position: absolute;
