@@ -1,7 +1,7 @@
 var _a, _b, _c;
-import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, JOURS } from "./donnees.js?v=1.4.7";
-import { MEDIAS, PROVISOIRES } from "./medias.js?v=1.4.7";
-const VERSION = "1.4.7";
+import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, JOURS } from "./donnees.js?v=1.4.8";
+import { MEDIAS, PROVISOIRES } from "./medias.js?v=1.4.8";
+const VERSION = "1.4.8";
 const VITE = location.hostname === "localhost" ? +(new URLSearchParams(location.search).get("vite") || 1) : 1;
 const $ = (s, r = document) => r.querySelector(s);
 const TOUT = { ...EXERCICES, r1: { nom: "Respiration" } };
@@ -87,8 +87,22 @@ const joue = (v) => {
 };
 const bientot = (id) => PROVISOIRES.includes(id) ? '<span class="bientot">Vidéo bientôt</span>' : "";
 const vid = (id, extra = "") => `<video ${extra} src="${video(id)}" poster="${image(id + "a")}" muted loop playsinline autoplay preload="auto" disablepictureinpicture aria-label="Démonstration : ${TOUT[id].nom}"></video>${bientot(id)}`;
-function feuille(html, actions) {
+let recul = 0;
+const recule = () => {
+  if (Date.now() - recul < 600) return;
+  recul = Date.now();
+  history.back();
+};
+let apresRetour = null;
+const depile = (f) => {
   var _a2;
+  if (!((_a2 = history.state) == null ? void 0 : _a2.f)) return f();
+  apresRetour = f;
+  history.back();
+};
+function feuille(html, actions) {
+  var _a2, _b2;
+  if (!enSeance() && !((_a2 = history.state) == null ? void 0 : _a2.f)) history.pushState({ ...history.state, f: 1 }, "");
   const v = $("#voile"), avant = document.activeElement;
   v.innerHTML = `<div class="feuille" role="dialog" aria-modal="true">${html}</div>`;
   v.hidden = false;
@@ -100,17 +114,23 @@ function feuille(html, actions) {
     (_a3 = avant == null ? void 0 : avant.focus) == null ? void 0 : _a3.call(avant, { preventScroll: true });
   };
   v.onclick = (e) => {
-    var _a3, _b2, _c2;
+    var _a3;
     const a = (_a3 = e.target.closest("[data-a]")) == null ? void 0 : _a3.dataset.a;
     if (a) {
       ferme2();
-      (_b2 = actions[a]) == null ? void 0 : _b2.call(actions);
+      depile(() => {
+        var _a4;
+        return (_a4 = actions[a]) == null ? void 0 : _a4.call(actions);
+      });
     } else if (e.target === v) {
       ferme2();
-      (_c2 = actions.fermer) == null ? void 0 : _c2.call(actions);
+      depile(() => {
+        var _a4;
+        return (_a4 = actions.fermer) == null ? void 0 : _a4.call(actions);
+      });
     }
   };
-  (_a2 = $("button", v)) == null ? void 0 : _a2.focus({ preventScroll: true });
+  (_b2 = $("button", v)) == null ? void 0 : _b2.focus({ preventScroll: true });
   return ferme2;
 }
 let audio;
@@ -123,7 +143,7 @@ const dortSon = () => {
 function reveilleSon() {
   try {
     audio != null ? audio : audio = new (window.AudioContext || window.webkitAudioContext)();
-    if (audio.state === "suspended") audio.resume();
+    audio.resume();
     chargeSons();
   } catch {
   }
@@ -785,7 +805,7 @@ function quitter() {
         etape();
       } else {
         sortie = true;
-        history.back();
+        recule();
       }
     }
   });
@@ -816,7 +836,7 @@ let sortie = false;
 $("#seance").addEventListener("click", (e) => {
   var _a2, _b2;
   const b = e.target.closest("[data-s]");
-  if (!b || !S) return;
+  if (!b || !S || E().t === "fin" && b.dataset.s !== "terminer") return;
   reveilleSon();
   const x = E();
   const plusT = () => {
@@ -841,7 +861,7 @@ $("#seance").addEventListener("click", (e) => {
     plus: plusT,
     terminer() {
       sortie = true;
-      history.back();
+      recule();
     },
     aide() {
       if (x.t === "temps" || x.t === "calme" || x.t === "rest") return plusT();
@@ -861,7 +881,7 @@ document.addEventListener("click", (e) => {
   if (b.dataset.fiche) return va({ p: "fiche", id: b.dataset.fiche }, { source: b.matches(".affiche") ? b : $(".vignette", b) });
   if (b.dataset.p) {
     if (b.dataset.p === vue.p) return scrollTo({ top: 0, behavior: "smooth" });
-    return b.dataset.p === "accueil" && ((_a2 = history.state) == null ? void 0 : _a2.p) === "exos" ? history.back() : va({ p: b.dataset.p });
+    return b.dataset.p === "accueil" && ((_a2 = history.state) == null ? void 0 : _a2.p) === "exos" ? recule() : va({ p: b.dataset.p });
   }
   if (b.dataset.prog) {
     programme = b.dataset.prog;
@@ -894,7 +914,7 @@ document.addEventListener("click", (e) => {
     return;
   }
   if (b.id === "version") return forceMaj();
-  if (b.id === "retour") return history.back();
+  if (b.id === "retour") return recule();
   if (b.id === "son") return changeSon();
   (_c2 = (_b2 = {
     son: changeSon,
@@ -936,8 +956,14 @@ document.addEventListener("click", (e) => {
 });
 addEventListener("popstate", (e) => {
   var _a2, _b2, _c2;
+  recul = 0;
+  if (apresRetour) {
+    const f = apresRetour;
+    apresRetour = null;
+    return f();
+  }
   if (!$("#voile").hidden && !sortie) {
-    history.pushState(enSeance() ? { seance: 1 } : { ...vue }, "");
+    if (enSeance()) history.pushState({ seance: 1 }, "");
     return $("#voile").click();
   }
   if (enSeance()) {
@@ -1176,7 +1202,8 @@ async function appliqueMaj() {
 window.elanPret = true;
 $("#retour").innerHTML = I.retour;
 $("#son").dataset.son = "rond";
-vue = ((_c = history.state) == null ? void 0 : _c.p) ? history.state : { p: "accueil" };
+vue = ((_c = history.state) == null ? void 0 : _c.p) ? { ...history.state } : { p: "accueil" };
+delete vue.f;
 if (vue.p === "fiche" && !EXERCICES[vue.id]) vue = { p: "accueil" };
 history.replaceState({ ...vue }, "");
 rendu();

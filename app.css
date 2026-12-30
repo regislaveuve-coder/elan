@@ -2117,3 +2117,7 @@ li + li > .ligne {
     right: max(48.8%, 330px);
   }
 }
+#dock:empty,
+.rond:empty {
+  visibility: hidden;
+}
