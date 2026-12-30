@@ -1,7 +1,7 @@
 var _a, _b, _c;
-import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, JOURS } from "./donnees.js?v=1.4.8";
-import { MEDIAS, PROVISOIRES } from "./medias.js?v=1.4.8";
-const VERSION = "1.4.8";
+import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, JOURS } from "./donnees.js?v=1.5.0";
+import { MEDIAS, PROVISOIRES } from "./medias.js?v=1.5.0";
+const VERSION = "1.5.0";
 const VITE = location.hostname === "localhost" ? +(new URLSearchParams(location.search).get("vite") || 1) : 1;
 const $ = (s, r = document) => r.querySelector(s);
 const TOUT = { ...EXERCICES, r1: { nom: "Respiration" } };
@@ -35,8 +35,8 @@ const joursDe = () => {
   for (const [j, l] of Object.entries(PROGRAMMES[programme].jours)) o[j] = !pompes ? l : programme === "debout" ? [...l.slice(0, 3), pompes, ...l.slice(3)] : l.map((id) => id === "ex2" ? pompes : id);
   return o;
 };
-let tempo = memo.lire("tempo", "doux");
-if (!TEMPOS[tempo]) tempo = "doux";
+let tempo = memo.lire("tempo", "tabata");
+if (!TEMPOS[tempo]) tempo = "tabata";
 let sonMode = memo.lire("sons", "voix");
 if (!["voix", "bips", "muet"].includes(sonMode)) sonMode = "voix";
 let histo = memo.lire("histo", []);
@@ -57,6 +57,7 @@ const quand = (n) => n === 0 ? "aujourd’hui" : n === 1 ? "demain" : JOURS[plus
 const minutes = (ids) => Math.round((construit(ids, false).e.reduce((a, x) => a + (x.d || 0), 0) + 30) / 60);
 const trait = (d, w = 2.2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const I = {
+  boucle: trait('<path d="M12 12C9.500 8 4 7.500 4 12s5.500 4 8 0 8-4.500 8 0-5.500 4-8 0"/>'),
   retour: trait('<path d="M15 5l-7 7 7 7"/>', 2.8),
   suite: trait('<path d="M9 5l7 7-7 7"/>', 2.6),
   fermer: trait('<path d="M6 6l12 12M18 6L6 18"/>', 2.8),
@@ -284,10 +285,7 @@ function accueil() {
     const d = plus(lundi, i), f = jourFait(d);
     return `<li class="${f ? "fait" : jours[d.getDay()] ? "prevu" : ""} ${cle(d) === cle(maj) ? "jour" : ""}" aria-label="${JOURS[d.getDay()]}${f ? ", fait" : jours[d.getDay()] ? ", séance prévue" : ""}"><span>${JOURS[d.getDay()].slice(0, 3)}</span><i>${f ? I.ok : d.getDate()}</i></li>`;
   }).join("")}</ul></section>
-  <section class="zone"><h2>Mon rythme</h2><div class="choix">${Object.entries(PROGRAMMES).map(([k, p]) => `<button data-prog="${k}" aria-pressed="${k === programme}"><b>${p.nom}</b><span>${p.resume}</span></button>`).join("")}</div></section>
-  <section class="zone"><h2>Ajouter des pompes</h2><div class="choix trois">${[["", "Aucune", "Sans pompes"], ["ex7", "Pompes", "Sur les pieds"], ["ex8", "Pompes", "Sur les genoux"]].map(([k, n, t]) => `<button data-pompes="${k}" aria-pressed="${k === pompes}"><b>${n}</b><span>${t}</span></button>`).join("")}</div><p class="petit" style="margin-top:12px">Avec l’élastique, au sol. ${programme === "debout" ? "Elles s’ajoutent à votre séance debout." : "Elles remplacent la poussée avant dans vos séances."}</p></section>
-  <section class="zone"><h2>Effort et repos</h2><div class="choix trois">${Object.entries(TEMPOS).map(([k, t]) => `<button data-tempo="${k}" aria-pressed="${k === tempo}"><b>${t.nom}</b><span class="temps" aria-label="${t.w} secondes d’effort, ${t.r} secondes de repos"><i class="e" style="flex:${t.w}">${t.w}</i><i style="flex:${t.r}">${t.r}</i></span></button>`).join("")}</div>
-    <p class="petit" style="margin-top:12px">${TEMPOS[tempo].n} tours par exercice. ${tempo === "tabata" ? "Repos très court : à garder pour les jours de forme. Le geste reste lent." : "Secondes d’effort en orange, de repos en bleu."}</p></section>
+  ${maSeance()}
   <section class="zone"><h2>${auj ? "Au programme" : `Au programme ${quand(pr.n)}`}</h2><ul>
     ${ligne("e1", "Échauffement", "3 minutes, debout, sans élastique", false)}
     ${ids.map((id) => ligne(id, EXERCICES[id].nom, dose(id))).join("")}
@@ -305,23 +303,47 @@ function accueil() {
     ${APK ? '<button class="reglage" data-a="installer"><span>Appli Android</span><span>Installer</span></button>' : ""}
     <button class="version" id="version">${I.maj}Version ${VERSION}</button></section>`;
 }
+let deplie = false;
+const POMPES = [["", "Sans", "sans pompes"], ["ex7", "Sur les pieds", "pompes sur les pieds"], ["ex8", "Sur les genoux", "pompes sur les genoux"]];
+function maSeance() {
+  const T = TEMPOS[tempo], rang = (titre, attr, l, choisi, note) => `<h3>${titre}</h3><div class="seg" role="group" aria-label="${titre}">${l.map(([k, n]) => `<button ${attr}="${k}" aria-pressed="${k === choisi}">${n}</button>`).join("")}</div><p class="petit">${note}</p>`;
+  return `<section class="zone"><div class="plis"><h2><button data-a="plier" aria-expanded="${deplie}" aria-controls="ma-seance"><span>Ma séance<small>${PROGRAMMES[programme].nom}, ${POMPES.find((x) => x[0] === pompes)[2]}, <span style="white-space:nowrap">${T.nom} ${T.w}/${T.r}</span></small></span>${I.suite}</button></h2>
+    <div id="ma-seance" ${deplie ? "" : "hidden"}>
+    ${rang("Rythme", "data-prog", Object.entries(PROGRAMMES).map(([k, p]) => [k, p.court]), programme, PROGRAMMES[programme].resume + ".")}
+    ${rang("Pompes avec élastique", "data-pompes", POMPES, pompes, !pompes ? "Pas de pompes dans vos séances." : programme === "debout" ? "Elles s’ajoutent à votre séance debout." : "Elles remplacent la poussée avant.")}
+    ${rang("Effort et repos", "data-tempo", Object.entries(TEMPOS).map(([k, t]) => [k, `${t.nom}<span class="temps" aria-label="${t.w} secondes d’effort, ${t.r} secondes de repos"><i class="e">${t.w}</i><i>${t.r}</i></span>`]), tempo, `${T.n} tours par exercice${T.max ? `, ${T.max} exercices par séance` : ", tous les exercices"}.`)}</div></div></section>`;
+}
+function plie() {
+  deplie = !deplie;
+  const b = $("[data-a=plier]"), d = $("#ma-seance");
+  b.setAttribute("aria-expanded", deplie);
+  d.hidden = false;
+  const h = d.scrollHeight, fin2 = () => {
+    d.hidden = !deplie;
+  };
+  if (calme() || !d.animate) return fin2();
+  d.animate([{ height: 0, opacity: 0 }, { height: h + "px", opacity: 1 }], { duration: 320, easing: "cubic-bezier(.2,.8,.2,1)", direction: deplie ? "normal" : "reverse" }).onfinish = fin2;
+}
 const efforts = (id, tp = tempo) => EXERCICES[id].cotes || EXERCICES[id].plus ? Math.max(2, Math.round(TEMPOS[tp].n / 2)) : TEMPOS[tp].n;
 const vedettes = (ids) => {
   const pret = (id) => !PROVISOIRES.includes(id), l = ids.filter(pret);
   return l.length ? l : Object.keys(EXERCICES).filter(pret);
 };
 const affiches = (lieu) => `<div class="galerie">${Object.entries(EXERCICES).filter(([, e]) => e.lieu === lieu).map(([id, e]) => `
-  <button class="affiche ${e.lieu || ""}" data-fiche="${id}"><img src="${image(id + "a")}" alt=""><video data-vue src="${video(id)}" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>${bientot(id)}<span class="bas"><b>${e.nom}</b><span>${e.zone}</span><em>${efforts(id)} × ${TEMPOS[tempo].w} s</em></span></button>`).join("")}</div>`;
+  <button class="affiche ${e.lieu || ""}" data-fiche="${id}"><img src="${image(id + "a")}" alt=""><video data-vue src="${video(id)}" poster="${image(id + "a")}" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>${bientot(id)}<span class="bas"><b>${e.nom}</b><span>${e.zone}</span><em>${efforts(id)} × ${TEMPOS[tempo].w} s</em></span></button>`).join("")}</div>`;
 const dose = (id) => `${efforts(id)} fois ${TEMPOS[tempo].w} secondes${EXERCICES[id].cotes ? `, chaque ${EXERCICES[id].bras ? "bras" : "jambe"}` : ""}`;
 const LIEUX = [["", "Assis", "Sur une chaise stable."], ["debout", "Debout", "Avec l’élastique sous les pieds ou dans le dos."], ["sol", "Au sol", "Sur un tapis. Pour les pompes, deux fois par semaine au plus."]];
 const exos = () => `<div class="titre-page"><h1>Les exercices</h1><p class="petit">Touchez un exercice pour voir la fiche.</p><div class="sauts">${LIEUX.map(([k, n]) => `<button data-lieu="${k}">${n}</button>`).join("")}</div></div>${LIEUX.map(([k, n, t]) => `<div class="titre-page" id="lieu-${k}"><h2>${n}</h2><p class="petit">${t}</p></div>${affiches(k || void 0)}`).join("")}`;
 function fiche(id) {
   const e = EXERCICES[id];
-  return `<article class="fiche"><div class="scene">${vid(id)}</div><div class="corps">
+  return `<article class="fiche"><div class="scene">${vid(id)}<button class="coin" data-a="montage">${I.boucle}Installer l’élastique</button></div><div class="corps">
     <h1>${e.nom}</h1><p class="bienfait">${e.bienfait}.</p><div class="etiquettes"><span>${e.zone}</span><span>${dose(id)}</span><span>${e.poignees ? "Avec poignées" : "Sans poignées"}</span></div></div>
-    <section class="zone"><h2>Installer l’élastique</h2>${e.poignees ? `<div class="photo"><img src="${image("poignee")}" alt="L’élastique passe dans la fente et traverse toute la poignée"></div>` : ""}<ol class="etapes">${e.montage.map((m) => `<li>${m}</li>`).join("")}</ol>${e.sans ? `<div class="conseil">${e.sans}</div>` : ""}</section>
     <section class="zone"><h2>Le mouvement</h2><ul class="etapes points">${e.geste.map((m) => `<li>${m}</li>`).join("")}</ul><div class="conseil"><b>Astuce</b>${e.astuce}</div></section>
     <section class="zone"><h2>La bonne posture</h2><div class="duo"><figure class="oui"><div class="cadre"><img src="${image(id + "b")}" alt=""><span class="marque">${I.ok}</span></div>${e.bon || "Dos droit, geste lent."}</figure><figure class="non"><div class="cadre"><img src="${image(id + "c")}" alt=""><span class="marque">${I.fermer}</span></div>${e.erreur}</figure></div></section></article>`;
+}
+function montage(id, bouton, actions) {
+  const e = EXERCICES[id];
+  feuille(`<h2>Installer l’élastique</h2>${e.poignees ? `<div class="photo"><img src="${image("poignee")}" alt="L’élastique passe dans la fente et traverse toute la poignée"></div>` : ""}<ol class="etapes" style="margin-top:16px">${e.montage.map((m) => `<li>${m}</li>`).join("")}</ol>${e.sans ? `<div class="conseil">${e.sans}</div>` : ""}<div class="pile"><button class="gros" data-a="ok">${bouton}</button></div>`, actions);
 }
 function dock() {
   const d = $("#dock"), cours = seanceEnCours(), avant = d.dataset.p;
@@ -352,6 +374,7 @@ document.addEventListener("error", (e) => {
 }, true);
 document.addEventListener("playing", (e) => {
   e.target.essais = 0;
+  e.target.classList.add("vit");
 }, true);
 const calme = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
 let entrees;
@@ -512,11 +535,12 @@ function construit(ids, solo, tp = tempo) {
 }
 function seanceEnCours() {
   const c = memo.lire("cours", null);
-  return (c == null ? void 0 : c.st) === "sifflet" && Array.isArray(c.ids) && c.ids.length && c.ids.every((id) => EXERCICES[id]) && Date.now() - c.quand < 3 * 36e5 && c.i > 0 ? c : null;
+  return (c == null ? void 0 : c.st) === "sifflet" && TEMPOS[c.tp] && Array.isArray(c.ids) && c.ids.length && c.ids.every((id) => EXERCICES[id]) && Date.now() - c.quand < 3 * 36e5 && c.i > 0 ? c : null;
 }
 function ouvre(ids, { solo = false, i = 0, stats, tp = tempo } = {}) {
   var _a2;
   reveilleSon();
+  if (!solo) ids = ids.slice(0, TEMPOS[tp].max);
   const c = construit(ids, solo, tp);
   if (i >= c.e.length) i = 0;
   while (c.e[i].t === "work" || c.e[i].t === "rest") i--;
@@ -867,10 +891,10 @@ $("#seance").addEventListener("click", (e) => {
       if (x.t === "temps" || x.t === "calme" || x.t === "rest") return plusT();
       const avait = S.pause;
       pause(true);
-      const ex = EXERCICES[x.id], ok = () => {
+      const ok = () => {
         if (!avait) pause(false);
       };
-      feuille(`<h2>Installer l’élastique</h2>${ex.poignees ? `<div class="photo"><img src="${image("poignee")}" alt=""></div>` : ""}<ol class="etapes" style="margin-top:16px">${ex.montage.map((m) => `<li>${m}</li>`).join("")}</ol><div class="pile"><button class="gros" data-a="ok">Reprendre</button></div>`, { ok, fermer: ok });
+      montage(x.id, "Reprendre", { ok, fermer: ok });
     }
   })[b.dataset.s]) == null ? void 0 : _b2.call(_a2);
 });
@@ -918,6 +942,8 @@ document.addEventListener("click", (e) => {
   if (b.id === "son") return changeSon();
   (_c2 = (_b2 = {
     son: changeSon,
+    plier: plie,
+    montage: () => montage(vue.id, "Compris", {}),
     solo: () => ouvre([vue.id], { solo: true }),
     commencer() {
       const p = prochaine();
@@ -926,7 +952,7 @@ document.addEventListener("click", (e) => {
     },
     reprendre() {
       const c = seanceEnCours();
-      c ? ouvre(c.ids, { i: c.i, stats: c.stats, tp: TEMPOS[c.tp] ? c.tp : "doux" }) : rendu();
+      c ? ouvre(c.ids, { i: c.i, stats: c.stats, tp: c.tp }) : rendu();
     },
     oublier() {
       memo.ecrire("cours", null);

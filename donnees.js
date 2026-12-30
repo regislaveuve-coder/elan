@@ -273,26 +273,28 @@ export const ECHAUFFEMENT = [
 export const PROGRAMMES = {
   debout: {
     nom: "Debout",
+    court: "Debout",
     titre: "Séance debout",
     resume: "Debout et au sol, 2 séances par semaine",
-    jours: { 2: ["ex11", "ex9", "ex10", "ex12", "ex13"], 5: ["ex11", "ex9", "ex10", "ex12", "ex13"] }
+    jours: { 2: ["ex11", "ex9", "ex10", "ex12", "ex13"], 5: ["ex9", "ex12", "ex13", "ex10", "ex11"] }
   },
   complet: {
     nom: "Assis",
+    court: "Assis",
     titre: "Séance assise",
     resume: "Sur une chaise, 2 séances par semaine",
-    jours: { 2: ["ex5", "ex6", "ex1", "ex2", "ex3", "ex4"], 5: ["ex5", "ex6", "ex1", "ex2", "ex3", "ex4"] }
+    jours: { 2: ["ex5", "ex6", "ex1", "ex2", "ex3", "ex4"], 5: ["ex5", "ex3", "ex1", "ex4", "ex2", "ex6"] }
   },
   doux: {
     nom: "Séances courtes",
+    court: "Courtes",
     titre: "Séance courte",
     resume: "Assis, 3 par semaine",
     jours: { 1: ["ex1", "ex2"], 3: ["ex5", "ex6"], 5: ["ex3", "ex4"] }
   }
 };
 export const TEMPOS = {
-  doux: { nom: "Doux", w: 20, r: 40, n: 3 },
-  moyen: { nom: "Moyen", w: 30, r: 30, n: 3 },
-  tabata: { nom: "Tabata", w: 20, r: 10, n: 8, max: 4 }
+  tabata: { nom: "Tabata", w: 20, r: 10, n: 8, max: 4 },
+  moyen: { nom: "Moyen", w: 30, r: 15, n: 3 }
 };
 export const JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
