@@ -17,10 +17,10 @@ if (/Android/.test(navigator.userAgent) && !matchMedia('(display-mode: standalon
 <link rel="icon" href="icones/icone-192.png">
 <link rel="apple-touch-icon" href="icones/icone-192.png">
 <link rel="preload" href="font/lexend.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css?v=1.5.0">
+<link rel="stylesheet" href="app.css?v=1.6.0">
 </head>
 <body>
-<header id="tete"><div class="fond"></div><button id="retour" class="rond" aria-label="Retour" hidden></button><strong id="titre">Élastique</strong><button id="son" class="rond" aria-label="Son"></button></header>
+<header id="tete"><div class="fond"></div><button id="retour" class="rond" aria-label="Retour" hidden></button><button id="roue" class="rond" aria-label="Réglages"></button><strong id="titre">Élastique</strong><button id="son" class="rond" aria-label="Son"></button></header>
 <main id="page"></main>
 <nav id="dock" aria-label="Navigation"></nav>
 <section id="seance" hidden aria-label="Séance en cours"></section>
@@ -43,6 +43,6 @@ setTimeout(async function () {
   location.reload();
 }, 8000);
 </script>
-<script type="module" src="app.js?v=1.5.0"></script>
+<script type="module" src="app.js?v=1.6.0"></script>
 </body>
 </html>

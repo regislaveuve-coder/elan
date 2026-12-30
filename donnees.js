@@ -176,6 +176,27 @@ export const EXERCICES = {
     sans: "Sans poignées : prenez l’élastique à pleine main, un tour autour de chaque paume.",
     astuce: "Le buste ne bouge pas. Tirez avec les coudes, pas avec les mains."
   },
+  ex14: {
+    nom: "Haussement d’épaules",
+    zone: "Trapèzes et épaules",
+    bienfait: "Le « shrug », pour des épaules et une nuque solides",
+    poignees: true,
+    lieu: "debout",
+    montage: [
+      "Glissez les deux poignées sur l’élastique.",
+      "Debout, passez un seul brin sous les deux chaussures, pieds écartés de la largeur du bassin.",
+      "Une poignée dans chaque main, bras tendus le long du corps. L’autre brin pend entre les mains."
+    ],
+    geste: [
+      "Montez les deux épaules vers les oreilles, bras tendus.",
+      "Restez une seconde en haut.",
+      "Redescendez lentement, épaules bien basses."
+    ],
+    bon: "Bras tendus, épaules vers les oreilles.",
+    erreur: "Coudes pliés, dos rond, tête en avant.",
+    sans: "Sans poignées : prenez l’élastique à pleine main, un tour autour de chaque paume.",
+    astuce: "Montez tout droit, sans faire rouler les épaules. Trop facile ? Écartez un peu plus les pieds."
+  },
   ex13: {
     nom: "Extension des triceps",
     zone: "Arrière des bras",
@@ -276,7 +297,7 @@ export const PROGRAMMES = {
     court: "Debout",
     titre: "Séance debout",
     resume: "Debout et au sol, 2 séances par semaine",
-    jours: { 2: ["ex11", "ex9", "ex10", "ex12", "ex13"], 5: ["ex9", "ex12", "ex13", "ex10", "ex11"] }
+    jours: { 2: ["ex11", "ex9", "ex14", "ex12", "ex10", "ex13"], 5: ["ex10", "ex12", "ex13", "ex14", "ex9", "ex11"] }
   },
   complet: {
     nom: "Assis",
@@ -295,6 +316,8 @@ export const PROGRAMMES = {
 };
 export const TEMPOS = {
   tabata: { nom: "Tabata", w: 20, r: 10, n: 8, max: 4 },
-  moyen: { nom: "Moyen", w: 30, r: 15, n: 3 }
+  moyen: { nom: "Moyen", w: 30, r: 15, n: 3 },
+  perso: { nom: "Perso", w: 30, r: 10, n: 4 }
+  // temps choisis dans les réglages
 };
 export const JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];

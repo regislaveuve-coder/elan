@@ -225,19 +225,36 @@ video {
   -webkit-mask:
     linear-gradient(
       transparent,
-      #000 13%,
-      #000 86%,
+      #000 7%,
+      #000 88%,
       transparent);
   mask:
     linear-gradient(
       transparent,
-      #000 13%,
-      #000 86%,
+      #000 7%,
+      #000 88%,
       transparent);
 }
 .heros .scene video {
-  object-position: 50% 78%;
+  display: block;
+  width: 84%;
+  margin: 0 auto;
+  object-position: 50% 50%;
   transition: opacity .35s;
+  -webkit-mask:
+    linear-gradient(
+      90deg,
+      transparent,
+      #000 14%,
+      #000 86%,
+      transparent);
+  mask:
+    linear-gradient(
+      90deg,
+      transparent,
+      #000 14%,
+      #000 86%,
+      transparent);
 }
 .heros .legende {
   position: absolute;
@@ -2109,56 +2126,39 @@ li + li > .ligne {
 .affiche video.vit {
   opacity: 1;
 }
-.plis {
-  background: var(--carte);
-  border-radius: 26px;
-  overflow: hidden;
+#roue {
+  grid-column: 1;
+  grid-row: 1;
 }
-.plis h2 {
-  margin: 0;
+#retour {
+  grid-row: 1;
 }
-.plis h2 button {
-  display: flex;
-  width: 100%;
+.resume {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  text-align: left;
-  min-height: 76px;
-  padding: 12px 18px 12px 20px;
-  font-size: 1.25rem;
-  font-weight: 650;
-  line-height: 1.25;
-}
-.plis h2 small {
-  display: block;
-  margin-top: 3px;
-  font-size: 1rem;
-  font-weight: 400;
-  color: var(--doux);
-}
-.plis h2 svg {
-  flex: none;
-  width: 26px;
-  height: 26px;
-  margin-left: 12px;
-  color: var(--bande);
-  transform: rotate(90deg);
-  transition: transform .3s var(--sortie);
-}
-.plis [aria-expanded=true] svg {
-  transform: rotate(-90deg);
-}
-#ma-seance {
-  overflow: hidden;
-  padding: 0 14px 6px;
-}
-#ma-seance h3 {
-  margin: 6px 6px 8px;
+  min-height: 48px;
+  margin: -2px 0 10px;
+  padding: 6px 18px 6px 12px;
+  border-radius: 99px;
+  background: var(--bande-pale);
+  color: var(--sur-pale);
   font-size: 1.0625rem;
+  font-weight: 600;
+  text-align: left;
+}
+.resume svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-right: 8px;
+}
+.feuille h3 {
+  margin: 22px 4px 8px;
+  font-size: 1.125rem;
   font-weight: 650;
 }
-#ma-seance p {
-  margin: 8px 6px 14px;
+.feuille .seg + p {
+  margin: 8px 4px 0;
 }
 .seg {
   display: flex;
@@ -2180,33 +2180,103 @@ li + li > .ligne {
   background: var(--bande);
   color: #fff;
 }
-.seg .temps {
-  display: inline-flex;
-  vertical-align: middle;
-  margin-left: 8px;
-  border-radius: 7px;
-  overflow: hidden;
-  color: #fff;
-  font-size: .9375rem;
-}
-.seg .temps i {
-  font-style: normal;
-  font-weight: 650;
-  padding: 1px 6px;
-  background: var(--retour);
-}
-.seg .temps .e {
-  background: var(--effort);
-}
 @media (max-width: 372px) {
   .seg button {
     font-size: 1rem;
     padding: 4px 3px;
   }
-  .seg .temps {
-    margin-left: 5px;
-  }
-  .seg .temps i {
-    padding: 1px 4px;
-  }
+}
+.roues {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  margin: 16px 0 0;
+  text-align: center;
+}
+.col {
+  position: relative;
+  padding: 0 5px;
+}
+.col b {
+  display: block;
+  font-size: 1.0625rem;
+  font-weight: 650;
+  margin-bottom: 6px;
+}
+.col small {
+  display: block;
+  margin-top: 6px;
+  font-size: .9375rem;
+  color: var(--doux);
+}
+.roue {
+  position: relative;
+  height: 144px;
+  padding: 48px 0;
+  overflow-y: scroll;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  border-radius: 22px;
+  touch-action: pan-y;
+  cursor: ns-resize;
+  color: #fff;
+  background:
+    linear-gradient(
+      rgb(21 22 58/.42),
+      transparent 34%,
+      transparent 66%,
+      rgb(21 22 58/.42)),
+    repeating-linear-gradient(
+      rgb(255 255 255/.5) 0,
+      rgb(255 255 255/.5) 2px,
+      transparent 2px,
+      transparent 12px) 0 5px/9px 100% no-repeat,
+    repeating-linear-gradient(
+      rgb(255 255 255/.5) 0,
+      rgb(255 255 255/.5) 2px,
+      transparent 2px,
+      transparent 12px) 100% 5px/9px 100% no-repeat,
+    var(--teinte);
+}
+.roue::-webkit-scrollbar {
+  display: none;
+}
+.roue:focus-visible {
+  outline: 3px solid var(--bande);
+  outline-offset: 3px;
+}
+.col.w {
+  --teinte:var(--effort);
+}
+.col.r {
+  --teinte:var(--retour);
+}
+.col.n {
+  --teinte:var(--bande);
+}
+.roue i {
+  display: block;
+  height: 48px;
+  line-height: 48px;
+  scroll-snap-align: center;
+  font-style: normal;
+  font-size: 1.375rem;
+  font-weight: 600;
+  opacity: .72;
+  transition: font-size .15s, opacity .15s;
+}
+.roue .choisi {
+  font-size: 2.25rem;
+  font-weight: 750;
+  opacity: 1;
+}
+.autres {
+  margin-top: 22px;
+}
+.feuille .bas {
+  position: sticky;
+  bottom: calc(-22px - var(--bas));
+  margin: 0 -20px;
+  padding: 12px 20px calc(16px + var(--bas));
+  background: var(--carte);
 }

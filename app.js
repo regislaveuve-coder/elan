@@ -1,7 +1,7 @@
 var _a, _b, _c;
-import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, JOURS } from "./donnees.js?v=1.5.0";
-import { MEDIAS, PROVISOIRES } from "./medias.js?v=1.5.0";
-const VERSION = "1.5.0";
+import { EXERCICES, ECHAUFFEMENT, PROGRAMMES, TEMPOS, JOURS } from "./donnees.js?v=1.6.0";
+import { MEDIAS, PROVISOIRES } from "./medias.js?v=1.6.0";
+const VERSION = "1.6.0";
 const VITE = location.hostname === "localhost" ? +(new URLSearchParams(location.search).get("vite") || 1) : 1;
 const $ = (s, r = document) => r.querySelector(s);
 const TOUT = { ...EXERCICES, r1: { nom: "Respiration" } };
@@ -32,9 +32,24 @@ let pompes = memo.lire("pompes", "");
 if (!((_a = EXERCICES[pompes]) == null ? void 0 : _a.plus)) pompes = "";
 const joursDe = () => {
   const o = {};
-  for (const [j, l] of Object.entries(PROGRAMMES[programme].jours)) o[j] = !pompes ? l : programme === "debout" ? [...l.slice(0, 3), pompes, ...l.slice(3)] : l.map((id) => id === "ex2" ? pompes : id);
+  for (const [j, tous] of Object.entries(PROGRAMMES[programme].jours)) {
+    const l = tous.filter((id) => EXERCICES[id]);
+    o[j] = !pompes ? l : programme === "debout" ? [...l.slice(0, 3), pompes, ...l.slice(3)] : l.map((id) => id === "ex2" ? pompes : id);
+  }
   return o;
 };
+for (const id of PROVISOIRES) delete EXERCICES[id];
+const CRANS = { w: [10, 60, 5], r: [10, 60, 5], n: [2, 10, 1] };
+function regle(o) {
+  const T = TEMPOS.perso;
+  for (const k in CRANS) {
+    const [a, b, pas] = CRANS[k];
+    if ((o == null ? void 0 : o[k]) >= a && o[k] <= b && o[k] % pas === 0) T[k] = o[k];
+  }
+  T.max = T.n > 5 ? 4 : void 0;
+}
+regle(memo.lire("perso", null));
+const temps = (tp) => `${TEMPOS[tp].w}/${TEMPOS[tp].r}/${TEMPOS[tp].n}`;
 let tempo = memo.lire("tempo", "tabata");
 if (!TEMPOS[tempo]) tempo = "tabata";
 let sonMode = memo.lire("sons", "voix");
@@ -57,6 +72,7 @@ const quand = (n) => n === 0 ? "aujourd’hui" : n === 1 ? "demain" : JOURS[plus
 const minutes = (ids) => Math.round((construit(ids, false).e.reduce((a, x) => a + (x.d || 0), 0) + 30) / 60);
 const trait = (d, w = 2.2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const I = {
+  roue: trait('<circle cx="12" cy="12" r="3.200"/><path d="M10.300 3.500h3.400l.6 2.500 1.900 1.100 2.500-.8 1.700 3-1.900 1.700v2l1.900 1.700-1.700 3-2.500-.8-1.900 1.100-.6 2.500h-3.400l-.6-2.500-1.900-1.100-2.500.8-1.700-3L5.500 13v-2L3.600 9.300l1.700-3 2.500.8L9.700 6z"/>', 2),
   boucle: trait('<path d="M12 12C9.500 8 4 7.500 4 12s5.500 4 8 0 8-4.500 8 0-5.500 4-8 0"/>'),
   retour: trait('<path d="M15 5l-7 7 7 7"/>', 2.8),
   suite: trait('<path d="M9 5l7 7-7 7"/>', 2.6),
@@ -285,8 +301,7 @@ function accueil() {
     const d = plus(lundi, i), f = jourFait(d);
     return `<li class="${f ? "fait" : jours[d.getDay()] ? "prevu" : ""} ${cle(d) === cle(maj) ? "jour" : ""}" aria-label="${JOURS[d.getDay()]}${f ? ", fait" : jours[d.getDay()] ? ", séance prévue" : ""}"><span>${JOURS[d.getDay()].slice(0, 3)}</span><i>${f ? I.ok : d.getDate()}</i></li>`;
   }).join("")}</ul></section>
-  ${maSeance()}
-  <section class="zone"><h2>${auj ? "Au programme" : `Au programme ${quand(pr.n)}`}</h2><ul>
+  <section class="zone"><h2>${auj ? "Au programme" : `Au programme ${quand(pr.n)}`}</h2><button class="resume" data-a="reglages">${I.roue}<span>${resume()}</span></button><ul>
     ${ligne("e1", "Échauffement", "3 minutes, debout, sans élastique", false)}
     ${ids.map((id) => ligne(id, EXERCICES[id].nom, dose(id))).join("")}
     ${ligne("r1", "Respiration", "1 minute pour finir au calme", false)}</ul></section>
@@ -295,35 +310,102 @@ function accueil() {
     const d = plus(debut, i);
     return `<i class="${jourFait(d) ? "fait" : jours[d.getDay()] ? "prevu" : ""} ${d > maj ? "futur" : ""} ${cle(d) === cle(maj) ? "auj" : ""}"></i>`;
   }).join("")}</div></section>
-  <section class="zone"><h2>Réglages</h2>
-    <button class="reglage" data-a="son" data-son="ligne"></button>
-    ${RAPPEL ? `<button class="reglage" data-a="rappel"><span>Rappel les jours de séance</span><span id="rappel">${etatRappel()}</span></button>` : ""}
-    <button class="reglage" data-a="securite"><span>Règles de sécurité</span><span>Lire</span></button>
-    <div class="reglage"><span>Vidéos sans connexion</span><span id="hors">${etatHors}</span></div>
-    ${APK ? '<button class="reglage" data-a="installer"><span>Appli Android</span><span>Installer</span></button>' : ""}
+  <section class="zone">
     <button class="version" id="version">${I.maj}Version ${VERSION}</button></section>`;
 }
-let deplie = false;
-const POMPES = [["", "Sans", "sans pompes"], ["ex7", "Sur les pieds", "pompes sur les pieds"], ["ex8", "Sur les genoux", "pompes sur les genoux"]];
-function maSeance() {
-  const T = TEMPOS[tempo], rang = (titre, attr, l, choisi, note) => `<h3>${titre}</h3><div class="seg" role="group" aria-label="${titre}">${l.map(([k, n]) => `<button ${attr}="${k}" aria-pressed="${k === choisi}">${n}</button>`).join("")}</div><p class="petit">${note}</p>`;
-  return `<section class="zone"><div class="plis"><h2><button data-a="plier" aria-expanded="${deplie}" aria-controls="ma-seance"><span>Ma séance<small>${PROGRAMMES[programme].nom}, ${POMPES.find((x) => x[0] === pompes)[2]}, <span style="white-space:nowrap">${T.nom} ${T.w}/${T.r}</span></small></span>${I.suite}</button></h2>
-    <div id="ma-seance" ${deplie ? "" : "hidden"}>
-    ${rang("Rythme", "data-prog", Object.entries(PROGRAMMES).map(([k, p]) => [k, p.court]), programme, PROGRAMMES[programme].resume + ".")}
-    ${rang("Pompes avec élastique", "data-pompes", POMPES, pompes, !pompes ? "Pas de pompes dans vos séances." : programme === "debout" ? "Elles s’ajoutent à votre séance debout." : "Elles remplacent la poussée avant.")}
-    ${rang("Effort et repos", "data-tempo", Object.entries(TEMPOS).map(([k, t]) => [k, `${t.nom}<span class="temps" aria-label="${t.w} secondes d’effort, ${t.r} secondes de repos"><i class="e">${t.w}</i><i>${t.r}</i></span>`]), tempo, `${T.n} tours par exercice${T.max ? `, ${T.max} exercices par séance` : ", tous les exercices"}.`)}</div></div></section>`;
-}
-function plie() {
-  deplie = !deplie;
-  const b = $("[data-a=plier]"), d = $("#ma-seance");
-  b.setAttribute("aria-expanded", deplie);
-  d.hidden = false;
-  const h = d.scrollHeight, fin2 = () => {
-    d.hidden = !deplie;
+const POMPES = [["", "Sans", ""], ["ex7", "Sur les pieds", ", pompes"], ["ex8", "Sur les genoux", ", pompes sur les genoux"]];
+const resume = () => `${PROGRAMMES[programme].nom}${POMPES.find((x) => x[0] === pompes)[2]}, ${TEMPOS[tempo].nom} ${TEMPOS[tempo].w}/${TEMPOS[tempo].r}`;
+const ROUES = { w: ["Effort", "secondes"], r: ["Repos", "secondes"], n: ["Tours", "par exercice"] }, CRAN = 48;
+function reglages() {
+  const rang = (titre, attr, l, note = "") => `<h3>${titre}</h3><div class="seg" role="group" aria-label="${titre}">${l.map(([k, n]) => `<button ${attr}="${k}">${n}</button>`).join("")}</div>${note}`;
+  const roue = (k, [nom, unite]) => {
+    const [a, b, pas] = CRANS[k];
+    return `<div class="col ${k}"><b>${nom}</b><div class="roue" data-roue="${k}" tabindex="0" role="spinbutton" aria-label="${nom}, ${unite}" aria-valuemin="${a}" aria-valuemax="${b}">${Array.from({ length: (b - a) / pas + 1 }, (_, i) => `<i data-cran="${i}">${a + i * pas}</i>`).join("")}</div><small>${unite}</small></div>`;
   };
-  if (calme() || !d.animate) return fin2();
-  d.animate([{ height: 0, opacity: 0 }, { height: h + "px", opacity: 1 }], { duration: 320, easing: "cubic-bezier(.2,.8,.2,1)", direction: deplie ? "normal" : "reverse" }).onfinish = fin2;
+  const fini = () => {
+    const y = scrollY;
+    rendu(false);
+    scrollTo(0, y);
+  }, puis = (f2) => () => {
+    fini();
+    f2();
+  };
+  feuille(`<h2>Réglages</h2>
+    ${rang("Effort et repos", "data-tempo", Object.entries(TEMPOS).map(([k, t]) => [k, t.nom]))}
+    <div class="roues">${Object.entries(ROUES).map(([k, x]) => roue(k, x)).join("")}</div><p class="petit" id="bilan" aria-live="polite"></p>
+    ${rang("Rythme", "data-prog", Object.entries(PROGRAMMES).map(([k, p]) => [k, p.court]), '<p class="petit" id="note-prog"></p>')}
+    ${rang("Pompes avec élastique", "data-pompes", POMPES, '<p class="petit" id="note-pompes"></p>')}
+    <div class="autres"><button class="reglage" data-son="ligne"></button>
+    ${RAPPEL ? `<button class="reglage" data-a="rappel"><span>Rappel les jours de séance</span><span id="rappel">${etatRappel()}</span></button>` : ""}
+    <button class="reglage" data-a="securite"><span>Règles de sécurité</span><span>Lire</span></button>
+    ${APK ? '<button class="reglage" data-a="installer"><span>Appli Android</span><span>Installer</span></button>' : ""}
+    <div class="reglage"><span>Vidéos sans connexion</span><span id="hors">${etatHors}</span></div></div>
+    <div class="pile bas"><button class="gros" data-a="ok">Terminé</button></div>`, { ok: fini, fermer: fini, rappel: puis(choixRappel), securite: puis(securite), installer: puis(installeApk) });
+  const f = $(".feuille"), roues = [...f.querySelectorAll(".roue")], val = (e) => {
+    const [a, b, pas] = CRANS[e.dataset.roue];
+    return Math.min(b, Math.max(a, a + Math.round(e.scrollTop / CRAN) * pas));
+  };
+  const cale = (e, v, doux) => e.scrollTo({ top: (v - CRANS[e.dataset.roue][0]) / CRANS[e.dataset.roue][2] * CRAN, behavior: doux && !calme() ? "smooth" : "auto" });
+  const place = () => roues.forEach((e) => cale(e, TEMPOS[tempo][e.dataset.roue]));
+  const montre = () => {
+    for (const [attr, v] of [["tempo", tempo], ["prog", programme], ["pompes", pompes]]) f.querySelectorAll(`[data-${attr}]`).forEach((b) => b.setAttribute("aria-pressed", b.dataset[attr] === v));
+    roues.forEach((e) => {
+      const v = TEMPOS[tempo][e.dataset.roue];
+      e.setAttribute("aria-valuenow", v);
+      [...e.children].forEach((i) => i.classList.toggle("choisi", +i.textContent === v));
+    });
+    const ids = prochaine().ids.slice(0, TEMPOS[tempo].max);
+    $("#bilan").textContent = `${ids.length} exercices par séance, environ ${minutes(ids)} minutes.`;
+    $("#note-prog").textContent = PROGRAMMES[programme].resume + ".";
+    $("#note-pompes").textContent = !pompes ? "Pas de pompes dans vos séances." : programme === "debout" ? "Elles s’ajoutent à votre séance debout." : "Elles remplacent la poussée avant.";
+  };
+  const tourne = () => {
+    if (!f.isConnected) return;
+    const o = {};
+    roues.forEach((e) => {
+      o[e.dataset.roue] = val(e);
+    });
+    if (Object.keys(o).every((k) => o[k] === TEMPOS[tempo][k])) return;
+    const connu = ["tabata", "moyen"].find((t) => Object.keys(o).every((k) => o[k] === TEMPOS[t][k]));
+    if (!connu) {
+      regle(o);
+      memo.ecrire("perso", o);
+    }
+    memo.ecrire("tempo", tempo = connu || "perso");
+    vibre(8);
+    montre();
+  };
+  roues.forEach((e) => {
+    e.addEventListener("scroll", tourne, { passive: true });
+    e.onkeydown = (k) => {
+      const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[k.key];
+      if (!d) return;
+      k.preventDefault();
+      const [a, b, pas] = CRANS[e.dataset.roue];
+      cale(e, Math.min(b, Math.max(a, val(e) + d * pas)));
+    };
+  });
+  f.addEventListener("click", (e) => {
+    const b = e.target.closest("button,[data-cran]");
+    if (!b) return;
+    if (b.dataset.cran) return cale(b.parentElement, +b.textContent, true);
+    if (b.dataset.son) return changeSon();
+    if (b.dataset.tempo) {
+      memo.ecrire("tempo", tempo = b.dataset.tempo);
+      place();
+    } else if (b.dataset.prog) {
+      memo.ecrire("programme", programme = b.dataset.prog);
+      majRappel();
+    } else if ("pompes" in b.dataset) memo.ecrire("pompes", pompes = b.dataset.pompes);
+    else return;
+    montre();
+  });
+  place();
+  montre();
+  majSon();
+  f.scrollTop = 0;
 }
+const securite = () => feuille(`<h2>Règles de sécurité</h2><ul class="liste-check">${["Chaise stable, sans roulettes, contre un mur.", "Chaussures fermées, jamais pieds nus avec l’élastique.", "Élastique sans fissure. Au moindre doute, prenez le deuxième.", "Gestes lents. On souffle pendant l’effort.", "Une douleur, un vertige : on arrête tout de suite.", "Un souci de santé ou une opération récente : demandez d’abord à votre médecin."].map((l) => `<li>${I.ok}<span>${l}</span></li>`).join("")}</ul><div class="pile"><button class="gros" data-a="ok">Compris</button></div>`, {});
 const efforts = (id, tp = tempo) => EXERCICES[id].cotes || EXERCICES[id].plus ? Math.max(2, Math.round(TEMPOS[tp].n / 2)) : TEMPOS[tp].n;
 const vedettes = (ids) => {
   const pret = (id) => !PROVISOIRES.includes(id), l = ids.filter(pret);
@@ -413,6 +495,7 @@ function rendu(haut = true) {
   pg.innerHTML = vue.p === "fiche" ? fiche(vue.id) : vue.p === "exos" ? exos() : accueil();
   $("#titre").textContent = vue.p === "fiche" ? EXERCICES[vue.id].nom : vue.p === "exos" ? "Les exercices" : "Élastique";
   $("#retour").hidden = vue.p !== "fiche";
+  $("#roue").hidden = vue.p === "fiche";
   dock();
   majSon();
   if (haut) scrollTo(0, vue.y || 0);
@@ -535,7 +618,7 @@ function construit(ids, solo, tp = tempo) {
 }
 function seanceEnCours() {
   const c = memo.lire("cours", null);
-  return (c == null ? void 0 : c.st) === "sifflet" && TEMPOS[c.tp] && Array.isArray(c.ids) && c.ids.length && c.ids.every((id) => EXERCICES[id]) && Date.now() - c.quand < 3 * 36e5 && c.i > 0 ? c : null;
+  return (c == null ? void 0 : c.st) === "sifflet" && TEMPOS[c.tp] && (c.te || temps(c.tp)) === temps(c.tp) && Array.isArray(c.ids) && c.ids.length && c.ids.every((id) => EXERCICES[id]) && Date.now() - c.quand < 3 * 36e5 && c.i > 0 ? c : null;
 }
 function ouvre(ids, { solo = false, i = 0, stats, tp = tempo } = {}) {
   var _a2;
@@ -593,7 +676,7 @@ function sauve() {
   if (S.solo) return;
   const x = E();
   if (x.t === "fin") return memo.ecrire("cours", null);
-  memo.ecrire("cours", { ids: S.ids, i: S.i, st: "sifflet", tp: S.tp, quand: Date.now(), ou: x.id ? TOUT[x.id].nom.toLowerCase() : "le début", stats: { series: S.series, exos: S.exos, actif: S.actif, effort: S.effort } });
+  memo.ecrire("cours", { ids: S.ids, i: S.i, st: "sifflet", tp: S.tp, te: temps(S.tp), quand: Date.now(), ou: x.id ? TOUT[x.id].nom.toLowerCase() : "le début", stats: { series: S.series, exos: S.exos, actif: S.actif, effort: S.effort } });
 }
 function avance() {
   S.i++;
@@ -907,42 +990,16 @@ document.addEventListener("click", (e) => {
     if (b.dataset.p === vue.p) return scrollTo({ top: 0, behavior: "smooth" });
     return b.dataset.p === "accueil" && ((_a2 = history.state) == null ? void 0 : _a2.p) === "exos" ? recule() : va({ p: b.dataset.p });
   }
-  if (b.dataset.prog) {
-    programme = b.dataset.prog;
-    memo.ecrire("programme", programme);
-    majRappel();
-    const y = scrollY;
-    rendu(false);
-    scrollTo(0, y);
-    $(`[data-prog=${programme}]`).focus({ preventScroll: true });
-    return;
-  }
   if ("lieu" in b.dataset) {
     $("#lieu-" + b.dataset.lieu).scrollIntoView({ behavior: calme() ? "auto" : "smooth" });
-    return;
-  }
-  if ("pompes" in b.dataset) {
-    memo.ecrire("pompes", pompes = b.dataset.pompes);
-    const y = scrollY;
-    rendu(false);
-    scrollTo(0, y);
-    $(`[data-pompes="${pompes}"]`).focus({ preventScroll: true });
-    return;
-  }
-  if (b.dataset.tempo) {
-    memo.ecrire("tempo", tempo = b.dataset.tempo);
-    const y = scrollY;
-    rendu(false);
-    scrollTo(0, y);
-    $(`[data-tempo=${tempo}]`).focus({ preventScroll: true });
     return;
   }
   if (b.id === "version") return forceMaj();
   if (b.id === "retour") return recule();
   if (b.id === "son") return changeSon();
+  if (b.id === "roue") return reglages();
   (_c2 = (_b2 = {
     son: changeSon,
-    plier: plie,
     montage: () => montage(vue.id, "Compris", {}),
     solo: () => ouvre([vue.id], { solo: true }),
     commencer() {
@@ -958,7 +1015,7 @@ document.addEventListener("click", (e) => {
       memo.ecrire("cours", null);
       rendu(false);
     },
-    securite: () => feuille(`<h2>Règles de sécurité</h2><ul class="liste-check">${["Chaise stable, sans roulettes, contre un mur.", "Chaussures fermées, jamais pieds nus avec l’élastique.", "Élastique sans fissure. Au moindre doute, prenez le deuxième.", "Gestes lents. On souffle pendant l’effort.", "Une douleur, un vertige : on arrête tout de suite.", "Un souci de santé ou une opération récente : demandez d’abord à votre médecin."].map((l) => `<li>${I.ok}<span>${l}</span></li>`).join("")}</ul><div class="pile"><button class="gros" data-a="ok">Compris</button></div>`, {}),
+    reglages,
     rappel: choixRappel,
     sansrappel() {
       memo.ecrire("sansRappel", 1);
@@ -1227,6 +1284,7 @@ async function appliqueMaj() {
 }
 window.elanPret = true;
 $("#retour").innerHTML = I.retour;
+$("#roue").innerHTML = I.roue;
 $("#son").dataset.son = "rond";
 vue = ((_c = history.state) == null ? void 0 : _c.p) ? { ...history.state } : { p: "accueil" };
 delete vue.f;
